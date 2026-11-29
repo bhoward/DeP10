@@ -1,5 +1,7 @@
 package edu.depauw.dep10.simulator2.common;
 
+import java.util.Arrays;
+
 import edu.depauw.dep10.simulator2.Action;
 import edu.depauw.dep10.simulator2.DebugState;
 import edu.depauw.dep10.simulator2.Fault;
@@ -22,6 +24,7 @@ public class PlainMemoryDevice implements MemoryDevice {
      */
     public PlainMemoryDevice(int size) {
         this.mem = new UByte[size];
+        Arrays.fill(mem, UByte.of(0));
     }
 
     @Override

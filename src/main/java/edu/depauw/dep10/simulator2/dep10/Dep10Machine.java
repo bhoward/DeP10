@@ -67,6 +67,7 @@ public class Dep10Machine implements Machine {
 
         image.loadInto(memory);
         initializeRegisters(state);
+        state.getStep(); // Clear the trace after initialization
 
         return state;
     }

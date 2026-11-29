@@ -6,12 +6,11 @@ import edu.depauw.dep10.simulator2.Machine;
 import edu.depauw.dep10.simulator2.Operation;
 import edu.depauw.dep10.simulator2.State;
 import edu.depauw.dep10.simulator2.Table;
-import edu.depauw.dep10.simulator2.common.StreamingConsoleDevice;
-import edu.depauw.dep10.simulator2.common.BufferedConsoleDevice;
 import edu.depauw.dep10.simulator2.common.PlainMemoryDevice;
 import edu.depauw.dep10.simulator2.common.ProtectedMemoryDevice;
 import edu.depauw.dep10.simulator2.common.RegisterFile;
 import edu.depauw.dep10.simulator2.common.ShutdownDevice;
+import edu.depauw.dep10.simulator2.common.StreamingConsoleDevice;
 import edu.depauw.dep10.util.Word;
 
 /**
@@ -58,7 +57,7 @@ public class Pep10Machine implements Machine {
         var registerFile = new RegisterFile(Pep10Registers.DESCRIPTOR);
         var state = new Pep10DebugState(memory, registerFile);
 
-        var console = new BufferedConsoleDevice(CHARIN);
+        var console = new StreamingConsoleDevice(CHARIN, System.in, System.out); // TODO allow this to change
         var shutdown = new ShutdownDevice(SHUTDOWN);
 
         state.mount(CHARIN, console);
@@ -66,6 +65,7 @@ public class Pep10Machine implements Machine {
 
         image.loadInto(memory);
         initializeRegisters(state);
+        state.getStep(); // Clear the trace after initialization
 
         return state;
     }

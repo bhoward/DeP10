@@ -84,7 +84,11 @@ public class StreamingConsoleDevice implements Device {
 
     @Override
     public void writeB(Word address, UByte ch) throws Fault {
-        out.print(ch.value());
+        var c = ch.value();
+        out.print((char) c);
+        if (c == '\n') {
+            out.flush();
+        }
     }
 
     @Override
