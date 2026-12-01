@@ -37,4 +37,10 @@ public interface Machine {
      * @param state
      */
     void handle(Fault fault, State state);
+
+    /**
+     * @return the table of instructions for this machine, used by the assembler to
+     *         look up opcodes
+     */
+    Table getTable();
 }

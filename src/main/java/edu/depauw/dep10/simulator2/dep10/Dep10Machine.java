@@ -5,6 +5,7 @@ import edu.depauw.dep10.simulator2.Image;
 import edu.depauw.dep10.simulator2.Machine;
 import edu.depauw.dep10.simulator2.Operation;
 import edu.depauw.dep10.simulator2.State;
+import edu.depauw.dep10.simulator2.Table;
 import edu.depauw.dep10.simulator2.common.BufferedConsoleDevice;
 import edu.depauw.dep10.simulator2.common.ClockDevice;
 import edu.depauw.dep10.simulator2.common.PlainMemoryDevice;
@@ -31,6 +32,11 @@ public class Dep10Machine implements Machine {
     static {
         TABLE = new ExtensibleTable(Pep10Table.UNIMPLEMENTED);
         Dep10Table.installDep10(TABLE);
+    }
+
+    @Override
+    public Table getTable() {
+        return TABLE;
     }
 
     @Override

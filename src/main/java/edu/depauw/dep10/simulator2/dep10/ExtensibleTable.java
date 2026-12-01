@@ -34,6 +34,15 @@ public class ExtensibleTable extends Table {
         }
     }
 
+    @Override
+    public Operation getOp(int code) {
+        if (code < 256) {
+            return ops[code];
+        }
+        // Prefix is in the high byte, as in memory order
+        return ((Prefix) ops[code >> 8]).getTable().getOp(code & 255);
+    }
+
     /**
      * The entry in a {@link Table} for a prefix opcode: it is not itself a complete
      * instruction, but names the table where the next byte is looked up. Machines

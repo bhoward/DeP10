@@ -36,6 +36,9 @@ public class CommandAsm {
     @Parameter(names = "-x", description = "Name of export file.", order = 8)
     public String exportFile = null;
 
+    @Parameter(names = "--fancy", description = "Assemble for the fancy machine (DeP10 instructions).", order = 10)
+    public boolean fancy = false;
+
     @Parameter(names = {"--os-listing"}, description = "Include OS in listing.", order = 9) // TODO not used in Driver2
     public boolean osListing = false;
 }

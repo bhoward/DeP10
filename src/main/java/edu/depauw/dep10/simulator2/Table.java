@@ -41,6 +41,18 @@ public class Table {
     }
 
     /**
+     * Lookup an operation given an opcode as returned by {@link #lookup}. In a plain
+     * table this is a single byte; {@link edu.depauw.dep10.simulator2.dep10.ExtensibleTable}
+     * also accepts two-byte codes.
+     * 
+     * @param code
+     * @return the Operation
+     */
+    public Operation getOp(int code) {
+        return ops[code];
+    }
+
+    /**
      * Add the given {@link Operation} to the table at the given opcode. Multiple
      * variations of an operation with the same mnemonic may be installed with
      * different modes; if there is only one version, the mode should be "".

@@ -3,16 +3,31 @@ package edu.depauw.dep10.assemble;
 import java.util.List;
 
 import edu.depauw.dep10.driver.ErrorLog;
-import edu.depauw.dep10.op.Pep10;
 import edu.depauw.dep10.preprocess.Line;
+import edu.depauw.dep10.simulator2.Table;
+import edu.depauw.dep10.simulator2.dep10.Dep10Machine;
 
 public class Assembler {
     private Result result;
     private ErrorLog log;
+    private Table table;
 
+    /**
+     * Assemble for the DeP10 machine, which includes all of the Pep/10
+     * instructions.
+     */
     public Assembler(ErrorLog log) {
+        this(log, new Dep10Machine().getTable());
+    }
+
+    /**
+     * Assemble for a machine, using the given table (see
+     * {@link edu.depauw.dep10.simulator2.Machine#getTable()}) to look up opcodes.
+     */
+    public Assembler(ErrorLog log, Table table) {
         this.result = new Result();
         this.log = log;
+        this.table = table;
     }
 
     public Result assemble(List<Line> lines) {
@@ -194,20 +209,16 @@ public class Assembler {
             throw new LineError("Too many arguments");
         }
 
-        var opcode = Pep10.table.lookup(command, mode);
+        var opcode = table.lookup(command, mode);
         if (opcode < 0) {
             throw new LineError("Unrecognized opcode: " + command);
-        } else {
-            var code = opcode;
-            while (code >= 256) {
-                // low byte is a prefix -- assumes final opcode is > 0
-                result.addObject(new Value.LowByte(new Value.Number(code)));
-                code = code >> 8;
-            }
-            result.addObject(new Value.LowByte(new Value.Number(code)));
+        } else if (opcode >= 256) {
+            // Prefix is in the high byte, and is emitted first
+            result.addObject(new Value.LowByte(new Value.Number(opcode >> 8)));
         }
+        result.addObject(new Value.LowByte(new Value.Number(opcode)));
 
-        var op = Pep10.table.get(opcode);
+        var op = table.getOp(opcode);
         if (op.hasOperand()) {
             var arg = args.get(0);
             if (arg instanceof Value.CharLit(var c)) {
