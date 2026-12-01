@@ -34,6 +34,11 @@ public class Pep10Machine implements Machine {
     }
 
     @Override
+    public Table getTable() {
+        return TABLE;
+    }
+
+    @Override
     public Pep10State init(Image image) {
         var memory = new ProtectedMemoryDevice(new PlainMemoryDevice(MEMORY_SIZE));
         var registerFile = new RegisterFile(Pep10Registers.DESCRIPTOR);

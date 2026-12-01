@@ -142,7 +142,8 @@ public class Driver {
             var lines = preprocessor.preprocess(sources);
             // all macros and includes have been expanded
 
-            var assembler = new Assembler(log);
+            var machine = asm.fancy ? new Dep10Machine() : new Pep10Machine();
+            var assembler = new Assembler(log, machine.getTable());
             result = assembler.assemble(lines);
 
             if (asm.objectFile != null) {
