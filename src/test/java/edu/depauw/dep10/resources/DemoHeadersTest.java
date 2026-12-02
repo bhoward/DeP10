@@ -83,7 +83,10 @@ class DemoHeadersTest {
             } else {
                 assertFalse(lib, name + " (full OS) must not include bmos");
                 assertFalse(writesPwrOff, name + " (full OS) must end with RET, not pwrOff");
-                String lastOp = c.lines().map(String::strip).filter(l -> !l.isEmpty() && !l.startsWith("."))
+                // The last instruction: drop any label, then skip blank lines and directives such as
+                // ".ASCII", which a program may put after the RET (for example "message: .ASCII ...")
+                String lastOp = c.lines().map(l -> l.replaceFirst("^\\s*\\w+:", "").strip())
+                        .filter(l -> !l.isEmpty() && !l.startsWith("."))
                         .reduce((a, b) -> b).orElse("");
                 assertTrue(lastOp.matches("(?s).*\\bRET\\b.*"), name + " (full OS) must end with RET, but ends with: " + lastOp);
             }
