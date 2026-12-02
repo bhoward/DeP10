@@ -1,6 +1,6 @@
-package edu.depauw.dep10.simulator;
+package edu.depauw.dep10.oldsimulator;
 
-import edu.depauw.dep10.op.Pep10;
+import edu.depauw.dep10.oldop.Pep10;
 
 public class Simulator {
 	private State s;

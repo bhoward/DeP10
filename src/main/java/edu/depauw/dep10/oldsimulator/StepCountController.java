@@ -1,23 +1,26 @@
-package edu.depauw.dep10.simulator;
+package edu.depauw.dep10.oldsimulator;
 
-import java.util.function.Predicate;
 
-import edu.depauw.dep10.op.Operation;
+import edu.depauw.dep10.oldop.Operation;
 import edu.depauw.dep10.util.Word;
 
-public class BreakpointController implements Controller {
+public class StepCountController implements Controller {
     private Controller parent;
-    private Predicate<State> pred;
+    private int max;
+    private int step;
 
-    public BreakpointController(Controller parent, Predicate<State> pred) {
+    public StepCountController(Controller parent, int max) {
         this.parent = parent;
-        this.pred = pred;
+        this.max = max;
+        this.step = 0;
     }
 
     @Override
     public boolean perform(Operation op, State s, Word origPC) {
         var result = parent.perform(op, s, origPC);
-        if (pred.test(s)) {
+        
+        step++;
+        if (step >= max) {
             pause();
         }
         return result;

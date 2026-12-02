@@ -1,6 +1,6 @@
-package edu.depauw.dep10.op;
+package edu.depauw.dep10.oldop;
 
-import edu.depauw.dep10.simulator.State;
+import edu.depauw.dep10.oldsimulator.State;
 
 public abstract class OpCore {
     private String mnemonic;

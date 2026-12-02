@@ -10,10 +10,10 @@ import java.io.ByteArrayOutputStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import edu.depauw.dep10.simulator.PlainController;
-import edu.depauw.dep10.simulator.Simulator;
-import edu.depauw.dep10.simulator.State;
-import edu.depauw.dep10.simulator.StepCountController;
+import edu.depauw.dep10.oldsimulator.PlainController;
+import edu.depauw.dep10.oldsimulator.Simulator;
+import edu.depauw.dep10.oldsimulator.State;
+import edu.depauw.dep10.oldsimulator.StepCountController;
 import edu.depauw.dep10.util.UByte;
 import edu.depauw.dep10.util.Word;
 

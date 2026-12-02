@@ -1,13 +1,13 @@
 package edu.depauw.dep10.resources;
 
-import edu.depauw.dep10.simulator.State;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import edu.depauw.dep10.oldsimulator.State;
 
 import static edu.depauw.dep10.resources.PepHarness.mem;
 import static org.junit.jupiter.api.Assertions.assertEquals;

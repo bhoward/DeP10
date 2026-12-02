@@ -34,8 +34,8 @@ class BmosLibraryTest {
         var s = PepHarness.loadSystem(PepHarness.assembleSystem(PROGRAM), null);
         var out = new java.io.ByteArrayOutputStream();
         s.setOutput(out);
-        new edu.depauw.dep10.simulator.Simulator(s).run(new edu.depauw.dep10.simulator.StepCountController(
-                new edu.depauw.dep10.simulator.PlainController(), 10_000));
+        new edu.depauw.dep10.oldsimulator.Simulator(s).run(new edu.depauw.dep10.oldsimulator.StepCountController(
+                new edu.depauw.dep10.oldsimulator.PlainController(), 10_000));
         assertFalse(s.isRunning(), "machine should have powered off");
         assertEquals("hex: BEEF0A05\n", out.toString(java.nio.charset.StandardCharsets.US_ASCII));
     }

@@ -1,6 +1,6 @@
-package edu.depauw.dep10.op;
+package edu.depauw.dep10.oldop;
 
-import edu.depauw.dep10.simulator.State;
+import edu.depauw.dep10.oldsimulator.State;
 import edu.depauw.dep10.util.Word;
 
 public class Pep10 {

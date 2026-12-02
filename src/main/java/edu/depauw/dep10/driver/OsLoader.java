@@ -4,7 +4,7 @@ import static edu.depauw.dep10.driver.Driver.BARE_METAL_OS_OBJECT;
 import static edu.depauw.dep10.driver.Driver.FORTH_OS_OBJECT;
 import static edu.depauw.dep10.driver.Driver.FULL_OS_OBJECT;
 
-import edu.depauw.dep10.simulator.State;
+import edu.depauw.dep10.oldsimulator.State;
 import edu.depauw.dep10.simulator2.pep10.Pep10Image;
 
 /** Chooses the OS that the run command loads. Kept apart from Driver so that tests do not load the GUI classes. */

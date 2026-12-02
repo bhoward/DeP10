@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import edu.depauw.dep10.simulator.State;
+import edu.depauw.dep10.oldsimulator.State;
 
 /**
  * End-to-end tests for FAdd (src/main/resources/float16.pep), pulled in with

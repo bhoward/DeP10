@@ -1,7 +1,7 @@
 package edu.depauw.declan;
 
+import edu.depauw.dep10.oldsimulator.State;
 import edu.depauw.dep10.resources.PepHarness;
-import edu.depauw.dep10.simulator.State;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;

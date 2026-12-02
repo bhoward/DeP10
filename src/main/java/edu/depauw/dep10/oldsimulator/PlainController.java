@@ -1,7 +1,7 @@
-package edu.depauw.dep10.simulator;
+package edu.depauw.dep10.oldsimulator;
 
 
-import edu.depauw.dep10.op.Operation;
+import edu.depauw.dep10.oldop.Operation;
 import edu.depauw.dep10.util.Word;
 
 public class PlainController implements Controller {

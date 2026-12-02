@@ -1,10 +1,5 @@
 package edu.depauw.dep10.resources;
 
-import edu.depauw.dep10.simulator.PlainController;
-import edu.depauw.dep10.simulator.Simulator;
-import edu.depauw.dep10.simulator.State;
-import edu.depauw.dep10.simulator.StepCountController;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -13,6 +8,11 @@ import java.nio.file.Path;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import edu.depauw.dep10.oldsimulator.PlainController;
+import edu.depauw.dep10.oldsimulator.Simulator;
+import edu.depauw.dep10.oldsimulator.State;
+import edu.depauw.dep10.oldsimulator.StepCountController;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

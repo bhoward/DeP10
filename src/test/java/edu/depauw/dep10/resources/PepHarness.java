@@ -3,12 +3,12 @@ package edu.depauw.dep10.resources;
 import edu.depauw.dep10.assemble.Assembler;
 import edu.depauw.dep10.assemble.Result;
 import edu.depauw.dep10.driver.ErrorLog;
+import edu.depauw.dep10.oldsimulator.PlainController;
+import edu.depauw.dep10.oldsimulator.Simulator;
+import edu.depauw.dep10.oldsimulator.State;
+import edu.depauw.dep10.oldsimulator.StepCountController;
 import edu.depauw.dep10.preprocess.Preprocessor;
 import edu.depauw.dep10.preprocess.Sources;
-import edu.depauw.dep10.simulator.PlainController;
-import edu.depauw.dep10.simulator.Simulator;
-import edu.depauw.dep10.simulator.State;
-import edu.depauw.dep10.simulator.StepCountController;
 import edu.depauw.dep10.util.Word;
 
 import static org.junit.jupiter.api.Assertions.fail;

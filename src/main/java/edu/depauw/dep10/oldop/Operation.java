@@ -1,7 +1,7 @@
-package edu.depauw.dep10.op;
+package edu.depauw.dep10.oldop;
 
-import edu.depauw.dep10.simulator.Controller;
-import edu.depauw.dep10.simulator.State;
+import edu.depauw.dep10.oldsimulator.Controller;
+import edu.depauw.dep10.oldsimulator.State;
 import edu.depauw.dep10.util.Word;
 
 public sealed interface Operation extends TableEntry {

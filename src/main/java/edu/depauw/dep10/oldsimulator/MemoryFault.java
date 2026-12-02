@@ -1,4 +1,4 @@
-package edu.depauw.dep10.simulator;
+package edu.depauw.dep10.oldsimulator;
 
 import edu.depauw.dep10.util.Word;
 

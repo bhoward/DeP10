@@ -1,4 +1,4 @@
-package edu.depauw.dep10.simulator;
+package edu.depauw.dep10.oldsimulator;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -11,9 +11,9 @@ import java.io.PrintStream;
 import java.net.URL;
 import java.util.Scanner;
 
-import edu.depauw.dep10.op.Operation;
-import edu.depauw.dep10.op.Pep10;
-import edu.depauw.dep10.op.Table;
+import edu.depauw.dep10.oldop.Operation;
+import edu.depauw.dep10.oldop.Pep10;
+import edu.depauw.dep10.oldop.Table;
 import edu.depauw.dep10.util.UByte;
 import edu.depauw.dep10.util.Word;
 

@@ -1,11 +1,11 @@
-package edu.depauw.dep10.op;
+package edu.depauw.dep10.oldop;
 
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
-import edu.depauw.dep10.simulator.Controller;
-import edu.depauw.dep10.simulator.State;
+import edu.depauw.dep10.oldsimulator.Controller;
+import edu.depauw.dep10.oldsimulator.State;
 import edu.depauw.dep10.util.Pair;
 import edu.depauw.dep10.util.UByte;
 import edu.depauw.dep10.util.Word;

@@ -9,8 +9,8 @@ import java.util.Arrays;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import edu.depauw.dep10.oldsimulator.State;
 import edu.depauw.dep10.resources.PepHarness;
-import edu.depauw.dep10.simulator.State;
 
 /** Which OS the run command loads: nothing for --sys, the bare metal image for --bm, the full OS by default. */
 class RunOptionsTest {

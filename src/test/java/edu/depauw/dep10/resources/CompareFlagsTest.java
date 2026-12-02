@@ -1,8 +1,9 @@
 package edu.depauw.dep10.resources;
 
-import edu.depauw.dep10.simulator.State;
-
 import org.junit.jupiter.api.Test;
+
+import edu.depauw.dep10.oldsimulator.State;
+
 import org.junit.jupiter.api.DisplayName;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

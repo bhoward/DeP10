@@ -18,13 +18,6 @@ import edu.depauw.dep10.assemble.Assembler;
 import edu.depauw.dep10.assemble.Result;
 import edu.depauw.dep10.preprocess.Preprocessor;
 import edu.depauw.dep10.preprocess.Sources;
-import edu.depauw.dep10.simulator.Controller;
-import edu.depauw.dep10.simulator.DebugState;
-import edu.depauw.dep10.simulator.PlainController;
-import edu.depauw.dep10.simulator.Simulator;
-import edu.depauw.dep10.simulator.State;
-import edu.depauw.dep10.simulator.StepCountController;
-import edu.depauw.dep10.simulator.TracingController;
 import edu.depauw.dep10.simulator2.dep10.Dep10Machine;
 import edu.depauw.dep10.simulator2.pep10.Pep10Image;
 import edu.depauw.dep10.simulator2.pep10.Pep10Machine;
@@ -260,51 +253,6 @@ public class Driver {
                     System.err.println("Unable to open tracing output: " + run.trace);
                 }
             });
-        }
-    }
-
-    private static void doRunOldToBeDeleted(CommandRun run, ErrorLog log) {
-        State state = (run.trace == null) ? new State() : new DebugState();
-
-        for (var param : run.parameters) {
-            state.loadFile(param);
-        }
-
-        OsLoader.loadOS(run, state, log);
-
-        state.setInput(run.consoleIn);
-        state.setOutput(run.consoleOut);
-        state.setError(run.errOut);
-        state.setFancy(run.fancy);
-
-        Simulator sim = new Simulator(state);
-
-        Controller control = new PlainController();
-        if (run.max > 0) {
-            control = new StepCountController(control, run.max);
-        }
-
-        TracingController tc = null;
-        if (run.trace != null) {
-            tc = new TracingController(control);
-            control = tc;
-        }
-
-        // TODO for interactive use, also support breakpoints and single-stepping
-        sim.run(control);
-
-        if (run.memDump != null) {
-            state.dump(run.memDump);
-        }
-
-        if (run.trace != null) {
-            try {
-                var output = new PrintStream(new File(run.trace));
-                tc.printTrace(output);
-                output.close();
-            } catch (FileNotFoundException e) {
-                System.err.println("Unable to open tracing output: " + run.trace);
-            }
         }
     }
 }

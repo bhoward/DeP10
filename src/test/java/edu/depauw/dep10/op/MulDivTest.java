@@ -1,6 +1,8 @@
 package edu.depauw.dep10.op;
 
-import edu.depauw.dep10.simulator.State;
+import edu.depauw.dep10.oldop.Dep10Arith;
+import edu.depauw.dep10.oldop.Mode;
+import edu.depauw.dep10.oldsimulator.State;
 import edu.depauw.dep10.util.Word;
 
 import org.junit.jupiter.api.Test;
