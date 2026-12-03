@@ -1,6 +1,6 @@
 package edu.depauw.declan;
 
-import edu.depauw.dep10.oldsimulator.State;
+import edu.depauw.dep10.simulator2.State;
 import edu.depauw.dep10.resources.PepHarness;
 
 import org.junit.jupiter.api.Test;
@@ -46,6 +46,11 @@ class LongintTest {
     }
 
     static State run(String source, int stepLimit, String input) {
+        return PepHarness.run(wrap(source), stepLimit, input);
+    }
+
+    /** The assembly source of a complete test program: the compiled Declan, run from address 0, then the results dumped. */
+    private static String wrap(String source) {
         String asm = compile(source);
 
         int slots = 0;
@@ -66,7 +71,7 @@ class LongintTest {
             sb.append(String.format("        LDWA    _g%d,d\n        STWA    0x%04X,d\n", k, DUMP + 2 * k));
         }
         sb.append("        LDBA    0,i\n        STBA    pwrOff,d\n        .END\n");
-        return PepHarness.run(sb.toString(), stepLimit, input);
+        return sb.toString();
     }
 
     private static int word(State s, int slot) {
@@ -458,15 +463,7 @@ class LongintTest {
     }
 
     static String printed(String source, String input) {
-        PrintStream saved = System.out;
-        var buf = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(buf, true));
-        try {
-            run(source, 5_000_000, input);
-        } finally {
-            System.setOut(saved);
-        }
-        return buf.toString().replace("\r", "");
+        return PepHarness.runForOutput(wrap(source), 5_000_000, input).replace("\r", "");
     }
 
     @Test

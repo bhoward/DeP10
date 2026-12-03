@@ -1,6 +1,6 @@
 package edu.depauw.dep10.resources;
 
-import static edu.depauw.dep10.resources.PepHarness.mem;
+import static edu.depauw.dep10.resources.OldPepHarness.mem;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -99,7 +99,7 @@ class MemoryProtectionTest {
     private static State run(String osBefore, String user, String extra, int[][] pages, boolean fancy) {
         // The fancy machine clears the device registers when it starts, so the OS code turns protection on
         String enable = pages == null ? "" : SET_BASE;
-        State s = PepHarness.load(PepHarness.assemble(program(enable + osBefore, user, extra)), null);
+        State s = OldPepHarness.load(OldPepHarness.assemble(program(enable + osBefore, user, extra)), null);
         s.setFancy(fancy);
         s.setOutput(new ByteArrayOutputStream());
         if (pages != null) {
@@ -238,7 +238,7 @@ class MemoryProtectionTest {
     @Test
     @DisplayName("Flags on .SECTION give the protection table: x is code, w is read/write, r is read only")
     void sectionFlagsBuildTable() {
-        var result = PepHarness.assembleResult(program("", "SCALL 0,i\n", """
+        var result = OldPepHarness.assembleResult(program("", "SCALL 0,i\n", """
                         .SECTION "code", "rx"
                         .ORG    0x0800
                         .WORD   1
@@ -264,8 +264,8 @@ class MemoryProtectionTest {
     @DisplayName("A table built from the section flags protects a running program")
     void tableFromFlagsRuns() {
         String user = "LDWA 0x1234,i\n        STWA 0x0500,d\n        SCALL 0,i\n";
-        var result = PepHarness.assembleResult(program(SET_BASE, user, ""));
-        State s = PepHarness.load(result.toObjectFile(), null);
+        var result = OldPepHarness.assembleResult(program(SET_BASE, user, ""));
+        State s = OldPepHarness.load(result.toObjectFile(), null);
         s.setFancy(true);
         s.setOutput(new ByteArrayOutputStream());
         byte[] table = result.protectionTable();

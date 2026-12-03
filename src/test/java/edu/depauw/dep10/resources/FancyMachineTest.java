@@ -14,7 +14,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static edu.depauw.dep10.resources.PepHarness.mem;
+import static edu.depauw.dep10.resources.OldPepHarness.mem;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -70,7 +70,7 @@ class FancyMachineTest {
     }
 
     private static State run(String src, boolean fancy, int limit, ByteArrayOutputStream err) {
-        State s = PepHarness.load(PepHarness.assemble(src), null);
+        State s = OldPepHarness.load(OldPepHarness.assemble(src), null);
         s.setFancy(fancy);
         if (err != null) {
             s.setError(err);
@@ -181,7 +181,7 @@ class FancyMachineTest {
     @Test
     @DisplayName("SRET leaves protected mode")
     void sretLeavesProtectedMode() {
-        State s = PepHarness.load(PepHarness.assemble(program("", COUNT_LOOP)), null);
+        State s = OldPepHarness.load(OldPepHarness.assemble(program("", COUNT_LOOP)), null);
         s.setFancy(true);
         assertTrue(s.getP(), "the machine boots in the OS");
         // run until the first user instruction has executed: BR, 4 setup pairs, ... just step

@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static edu.depauw.dep10.resources.PepHarness.mem;
+import static edu.depauw.dep10.resources.OldPepHarness.mem;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
@@ -182,7 +182,7 @@ class PreemptionSafetyTest {
     }
 
     private static TimerController runWithTimer(String obj, int k, ByteArrayOutputStream out, State[] result) {
-        State s = PepHarness.load(obj, READ_VALUE + "\n");
+        State s = OldPepHarness.load(obj, READ_VALUE + "\n");
         s.setOutput(out);
         Simulator sim = new Simulator(s);
         s.setSP(Word.of(T1_STACK));
@@ -195,7 +195,7 @@ class PreemptionSafetyTest {
     @Test
     @DisplayName("A coarse timer (switch every 50000 instructions): both threads finish with correct results")
     void coarseTimer() {
-        String obj = PepHarness.assemble(program());
+        String obj = OldPepHarness.assemble(program());
         var out = new ByteArrayOutputStream();
         State[] s = new State[1];
         var timer = runWithTimer(obj, 50_000, out, s);
@@ -207,7 +207,7 @@ class PreemptionSafetyTest {
     @Test
     @DisplayName("Timer switch every K instructions, K = 1 to 400: all results correct")
     void preemptEveryKInstructions() {
-        String obj = PepHarness.assemble(program());
+        String obj = OldPepHarness.assemble(program());
         for (int k = 1; k <= 400; k++) {
             var out = new ByteArrayOutputStream();
             State[] s = new State[1];
@@ -221,7 +221,7 @@ class PreemptionSafetyTest {
     @Test
     @DisplayName("Timer switch every K instructions, a spread of larger and odd K")
     void preemptOddIntervals() {
-        String obj = PepHarness.assemble(program());
+        String obj = OldPepHarness.assemble(program());
         int[] ks = {401, 457, 509, 641, 757, 877, 1009, 1301, 1597, 2003, 3001, 4999, 7919};
         for (int k : ks) {
             var out = new ByteArrayOutputStream();
