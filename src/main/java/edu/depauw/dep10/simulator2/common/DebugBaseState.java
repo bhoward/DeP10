@@ -144,4 +144,20 @@ public class DebugBaseState extends BaseState implements DebugState {
     public void setOperation(Operation op) {
         current.setOperation(op);
     }
+
+	@Override
+	public void request(Interrupt interrupt) {
+		current.record(new Action() {
+			@Override
+			public void undo(DebugState state) {
+				interrupts.remove(interrupt);
+			}
+
+			@Override
+			public String getTrace() {
+				return "Request: " + interrupt;
+			}});
+		
+		super.request(interrupt);
+	}
 }

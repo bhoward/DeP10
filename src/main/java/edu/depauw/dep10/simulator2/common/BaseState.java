@@ -25,7 +25,7 @@ public class BaseState extends AbstractState implements State {
     private final List<List<Device>> slices; // devices mounted in each 16-byte slice of the I/O page
     private static final List<Device> NO_DEVICES = List.of();
     protected final RegisterFile registerFile;
-    private final List<Interrupt> interrupts;
+    protected final List<Interrupt> interrupts;
 
     /**
      * Construct a {@link State} with the given memory and registers.
