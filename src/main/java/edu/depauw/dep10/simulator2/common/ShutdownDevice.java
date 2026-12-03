@@ -1,6 +1,5 @@
 package edu.depauw.dep10.simulator2.common;
 
-import edu.depauw.dep10.simulator2.Device;
 import edu.depauw.dep10.simulator2.Fault;
 import edu.depauw.dep10.simulator2.Shutdown;
 import edu.depauw.dep10.util.UByte;
@@ -54,7 +53,7 @@ public class ShutdownDevice implements Device {
     }
 
     @Override
-    public void tick() {
+    public void tick(BaseState state) {
         // Do nothing
     }
 }

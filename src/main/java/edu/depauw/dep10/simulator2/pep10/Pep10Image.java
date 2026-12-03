@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.Scanner;
 
 import edu.depauw.dep10.simulator2.Image;
-import edu.depauw.dep10.simulator2.MemoryDevice;
 import edu.depauw.dep10.simulator2.Permissions;
+import edu.depauw.dep10.simulator2.common.MemoryDevice;
 import edu.depauw.dep10.util.UByte;
 import edu.depauw.dep10.util.Word;
 

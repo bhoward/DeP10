@@ -1,7 +1,7 @@
 package edu.depauw.dep10.simulator2.dep10;
 
-import edu.depauw.dep10.simulator2.MemoryDevice;
 import edu.depauw.dep10.simulator2.common.DebugBaseState;
+import edu.depauw.dep10.simulator2.common.MemoryDevice;
 import edu.depauw.dep10.simulator2.common.RegisterFile;
 
 /**

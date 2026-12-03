@@ -5,7 +5,6 @@ import java.util.Arrays;
 import edu.depauw.dep10.simulator2.Action;
 import edu.depauw.dep10.simulator2.DebugState;
 import edu.depauw.dep10.simulator2.Fault;
-import edu.depauw.dep10.simulator2.MemoryDevice;
 import edu.depauw.dep10.util.UByte;
 import edu.depauw.dep10.util.Word;
 
@@ -68,7 +67,7 @@ public class PlainMemoryDevice implements MemoryDevice {
     }
 
     @Override
-    public void tick() {
+    public void tick(BaseState state) {
         // Do nothing
     }
     

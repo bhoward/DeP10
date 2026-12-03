@@ -5,6 +5,7 @@ import edu.depauw.dep10.simulator2.Operation;
 import edu.depauw.dep10.simulator2.Table;
 import edu.depauw.dep10.simulator2.pep10.Pep10Operation.OpCore;
 import edu.depauw.dep10.simulator2.pep10.Pep10Operation.Unary;
+import edu.depauw.dep10.util.Word;
 
 /**
  * Contains specifications for all of the standard Pep/10 instruction set.
@@ -15,8 +16,9 @@ public class Pep10Table {
     public static Mode[] IX = new Mode[] { Mode.I, Mode.X1 };
 
     public static final Operation UNIMPLEMENTED = new Unary("UNIMP") {
-        public void exec(Pep10Registers state) throws Fault {
-            throw new Fault("Invalid instruction");
+        public void exec(Pep10Registers s) throws Fault {
+        	s.setOperand(Word.of(0));
+            throw new UnimplementedInstruction("Invalid instruction");
         }
     };
 

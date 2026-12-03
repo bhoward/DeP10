@@ -2,7 +2,6 @@ package edu.depauw.dep10.simulator2.common;
 
 import edu.depauw.dep10.simulator2.DebugState;
 import edu.depauw.dep10.simulator2.Fault;
-import edu.depauw.dep10.simulator2.MemoryDevice;
 import edu.depauw.dep10.simulator2.Permissions;
 import edu.depauw.dep10.util.UByte;
 import edu.depauw.dep10.util.Word;
@@ -117,8 +116,8 @@ public class ProtectedMemoryDevice implements MemoryDevice {
     }
 
     @Override
-    public void tick() {
-        inner.tick();
+    public void tick(BaseState state) {
+        inner.tick(state);
     }
 
     // These are for use in debug mode

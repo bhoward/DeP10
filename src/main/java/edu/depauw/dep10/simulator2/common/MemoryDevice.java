@@ -1,5 +1,6 @@
-package edu.depauw.dep10.simulator2;
+package edu.depauw.dep10.simulator2.common;
 
+import edu.depauw.dep10.simulator2.Permissions;
 import edu.depauw.dep10.util.UByte;
 import edu.depauw.dep10.util.Word;
 

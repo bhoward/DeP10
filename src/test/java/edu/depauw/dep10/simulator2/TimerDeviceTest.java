@@ -7,7 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import edu.depauw.dep10.simulator2.common.TimerDevice;
+import edu.depauw.dep10.simulator2.common.MemoryDevice;
+import edu.depauw.dep10.simulator2.dep10.TimerDevice;
 import edu.depauw.dep10.simulator2.pep10.Pep10DebugState;
 import edu.depauw.dep10.simulator2.pep10.Pep10Machine;
 import edu.depauw.dep10.util.UByte;

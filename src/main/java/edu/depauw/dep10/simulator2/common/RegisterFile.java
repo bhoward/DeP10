@@ -136,8 +136,9 @@ public class RegisterFile {
 
     /**
      * Advance the simulation by one time step.
+     * @param state 
      */
-    public void tick() {
+    public void tick(BaseState state) {
         // Do nothing
     }
 

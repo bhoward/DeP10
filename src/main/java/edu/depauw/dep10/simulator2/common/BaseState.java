@@ -6,9 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import edu.depauw.dep10.simulator2.AbstractState;
-import edu.depauw.dep10.simulator2.Device;
 import edu.depauw.dep10.simulator2.Fault;
-import edu.depauw.dep10.simulator2.MemoryDevice;
 import edu.depauw.dep10.simulator2.Operation;
 import edu.depauw.dep10.simulator2.State;
 import edu.depauw.dep10.simulator2.common.RegisterFile.ByteRegister;
@@ -22,11 +20,12 @@ import edu.depauw.dep10.util.Word;
  * register file.
  */
 public class BaseState extends AbstractState implements State {
-    protected MemoryDevice memory;
-    protected List<Device> devices; // all mounted devices, to be ticked
+    protected final MemoryDevice memory;
+    protected final List<Device> devices; // all mounted devices, to be ticked
     private final List<List<Device>> slices; // devices mounted in each 16-byte slice of the I/O page
     private static final List<Device> NO_DEVICES = List.of();
-    protected RegisterFile registerFile;
+    protected final RegisterFile registerFile;
+    private final List<Interrupt> interrupts;
 
     /**
      * Construct a {@link State} with the given memory and registers.
@@ -36,12 +35,13 @@ public class BaseState extends AbstractState implements State {
      */
     public BaseState(MemoryDevice memory, RegisterFile registerFile) {
         this.memory = memory;
-        this.devices = new ArrayList<Device>();
+        this.devices = new ArrayList<>();
         this.slices = new ArrayList<>();
         for (int i = 0; i < 16; i++) {
             slices.add(new ArrayList<>());
         }
         this.registerFile = registerFile;
+        this.interrupts = new ArrayList<>();
     }
 
     /**
@@ -196,10 +196,10 @@ public class BaseState extends AbstractState implements State {
 
     @Override
     public void tick() {
-        registerFile.tick();
-        memory.tick();
+        registerFile.tick(this);
+        memory.tick(this);
         for (var device : devices) {
-            device.tick();
+            device.tick(this);
         }
     }
 
@@ -218,4 +218,13 @@ public class BaseState extends AbstractState implements State {
             System.err.println("Error writing memory dump: " + e.getMessage());
         }
     }
+
+	/**
+	 * Record an interrupt request from one of the devices.
+	 * 
+	 * @param interrupt
+	 */
+	public void request(Interrupt interrupt) {
+		interrupts.add(interrupt);
+	}
 }

@@ -4,7 +4,6 @@ import edu.depauw.dep10.simulator2.Action;
 import edu.depauw.dep10.simulator2.Checkpoint;
 import edu.depauw.dep10.simulator2.DebugState;
 import edu.depauw.dep10.simulator2.Fault;
-import edu.depauw.dep10.simulator2.MemoryDevice;
 import edu.depauw.dep10.simulator2.Operation;
 import edu.depauw.dep10.simulator2.Step;
 import edu.depauw.dep10.simulator2.common.RegisterFile.ByteRegister;

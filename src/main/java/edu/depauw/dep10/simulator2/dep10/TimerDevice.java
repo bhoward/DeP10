@@ -1,9 +1,11 @@
-package edu.depauw.dep10.simulator2.common;
+package edu.depauw.dep10.simulator2.dep10;
 
 import edu.depauw.dep10.simulator2.Action;
 import edu.depauw.dep10.simulator2.DebugState;
-import edu.depauw.dep10.simulator2.Device;
 import edu.depauw.dep10.simulator2.Fault;
+import edu.depauw.dep10.simulator2.common.BaseState;
+import edu.depauw.dep10.simulator2.common.Device;
+import edu.depauw.dep10.simulator2.common.Interrupt;
 import edu.depauw.dep10.util.UByte;
 import edu.depauw.dep10.util.Word;
 
@@ -64,8 +66,11 @@ public class TimerDevice implements Device {
     }
 
     @Override
-    public void tick() {
+    public void tick(BaseState state) {
         elapsed++;
+        if (elapsed == loaded) {
+        	state.request(new Interrupt(base));
+        }
     }
 
     @Override

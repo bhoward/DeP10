@@ -1,9 +1,10 @@
-package edu.depauw.dep10.simulator2.common;
+package edu.depauw.dep10.simulator2.dep10;
 
 import edu.depauw.dep10.simulator2.Action;
 import edu.depauw.dep10.simulator2.DebugState;
-import edu.depauw.dep10.simulator2.Device;
 import edu.depauw.dep10.simulator2.Fault;
+import edu.depauw.dep10.simulator2.common.BaseState;
+import edu.depauw.dep10.simulator2.common.Device;
 import edu.depauw.dep10.util.UByte;
 import edu.depauw.dep10.util.Word;
 
@@ -74,8 +75,9 @@ public class ClockDevice implements Device {
     }
 
     @Override
-    public void tick() {
+    public void tick(BaseState state) {
         ticks++;
+        // TODO notify the state if we have an interrupt (ticks == compare)
     }
 
     @Override

@@ -1,5 +1,8 @@
-package edu.depauw.dep10.simulator2;
+package edu.depauw.dep10.simulator2.common;
 
+import edu.depauw.dep10.simulator2.DebugState;
+import edu.depauw.dep10.simulator2.Fault;
+import edu.depauw.dep10.simulator2.Machine;
 import edu.depauw.dep10.util.UByte;
 import edu.depauw.dep10.util.Word;
 
@@ -10,8 +13,10 @@ import edu.depauw.dep10.util.Word;
 public interface Device {
     /**
      * Advance the simulation by one time step.
+     * 
+     * @param state 
      */
-    void tick();
+    void tick(BaseState state);
 
     /**
      * @param address
