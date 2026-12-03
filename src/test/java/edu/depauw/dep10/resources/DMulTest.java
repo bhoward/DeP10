@@ -2,7 +2,7 @@ package edu.depauw.dep10.resources;
 
 import org.junit.jupiter.api.Test;
 
-import edu.depauw.dep10.oldsimulator.State;
+import edu.depauw.dep10.simulator2.State;
 
 import org.junit.jupiter.api.DisplayName;
 

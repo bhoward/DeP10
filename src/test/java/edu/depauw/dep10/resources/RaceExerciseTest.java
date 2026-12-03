@@ -50,14 +50,14 @@ class RaceExerciseTest {
     private static String run(String src, int quantum, boolean strict) {
         String text = src.replace(QUANTUM, "quantum:  .EQUATE " + quantum);
         assertFalse(text.equals(src) && quantum != 40, "the quantum edit must change the program");
-        State s = PepHarness.loadSystem(PepHarness.assembleSystem(text), null);
+        State s = OldPepHarness.loadSystem(OldPepHarness.assembleSystem(text), null);
         s.setFancy(true);
         var out = new ByteArrayOutputStream();
         s.setOutput(out);
         new Simulator(s).run(new StepCountController(new PlainController(), LIMIT));
         if (strict) {
             assertFalse(s.isRunning(), "machine should have powered off (quantum " + quantum + ")");
-            assertEquals(0, PepHarness.mem(s, 0xF004), "no unknown system call (quantum " + quantum + ")");
+            assertEquals(0, OldPepHarness.mem(s, 0xF004), "no unknown system call (quantum " + quantum + ")");
         }
         return out.toString(StandardCharsets.US_ASCII);
     }

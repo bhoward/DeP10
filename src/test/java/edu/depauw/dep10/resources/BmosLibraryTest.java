@@ -31,7 +31,7 @@ class BmosLibraryTest {
     @Test
     @DisplayName("puts, puthex, charOut and pwrOff work as System Code with no OS image")
     void printsAndPowersOff() {
-        var s = PepHarness.loadSystem(PepHarness.assembleSystem(PROGRAM), null);
+        var s = OldPepHarness.loadSystem(OldPepHarness.assembleSystem(PROGRAM), null);
         var out = new java.io.ByteArrayOutputStream();
         s.setOutput(out);
         new edu.depauw.dep10.oldsimulator.Simulator(s).run(new edu.depauw.dep10.oldsimulator.StepCountController(

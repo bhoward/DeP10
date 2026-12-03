@@ -42,7 +42,7 @@ class MmuExerciseTest {
     /** How the file is loaded: "gui" = System Code, no OS at all; "bm" = also load the bare metal OS image, like run --bm. */
     private static String run(String src, boolean fancy, boolean bareMetalImage) {
         State s = new State();
-        s.loadString(PepHarness.assembleSystem(src));
+        s.loadString(OldPepHarness.assembleSystem(src));
         if (bareMetalImage) {
             s.loadResource("/pep10baremetal.pepo");
         }

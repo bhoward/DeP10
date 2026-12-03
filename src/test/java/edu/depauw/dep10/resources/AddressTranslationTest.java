@@ -10,7 +10,7 @@ import java.io.ByteArrayOutputStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static edu.depauw.dep10.resources.PepHarness.mem;
+import static edu.depauw.dep10.resources.OldPepHarness.mem;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -41,7 +41,7 @@ class AddressTranslationTest {
 
     /** osBefore runs in supervisor mode before the SRET; extra rows are { page, frame, bits }. */
     private static State run(String osBefore, String user, boolean stackMapped, int[][] extra) {
-        State s = PepHarness.load(PepHarness.assemble(MemoryProtectionTest.program(SET_BASE + osBefore, user, "")), null);
+        State s = OldPepHarness.load(OldPepHarness.assemble(MemoryProtectionTest.program(SET_BASE + osBefore, user, "")), null);
         s.setFancy(true);
         s.setOutput(new ByteArrayOutputStream());
         map(s, 0, 0x00, CODE);
@@ -104,7 +104,7 @@ class AddressTranslationTest {
     @DisplayName("Two page tables map the same virtual page to different frames")
     void twoAddressSpaces() {
         // The second table, at 0x0E00, maps virtual page 4 to frame 0x12; the first maps it to 0x10
-        State s = PepHarness.load(PepHarness.assemble(MemoryProtectionTest.program(SET_BASE, "LDWA 0x4321,i\n        STWA 0x0400,d\n        SCALL 0,i\n", "")), null);
+        State s = OldPepHarness.load(OldPepHarness.assemble(MemoryProtectionTest.program(SET_BASE, "LDWA 0x4321,i\n        STWA 0x0400,d\n        SCALL 0,i\n", "")), null);
         s.setFancy(true);
         s.setOutput(new ByteArrayOutputStream());
         for (int t : new int[] { 0x0C00, 0x0E00 }) {

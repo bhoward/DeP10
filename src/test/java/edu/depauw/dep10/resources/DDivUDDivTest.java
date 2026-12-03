@@ -2,7 +2,8 @@ package edu.depauw.dep10.resources;
 
 import org.junit.jupiter.api.Test;
 
-import edu.depauw.dep10.oldsimulator.State;
+import edu.depauw.dep10.simulator2.State;
+import edu.depauw.dep10.simulator2.pep10.Pep10Registers;
 
 import org.junit.jupiter.api.DisplayName;
 
@@ -179,9 +180,10 @@ class DDivUDDivTest {
         assertEquals(0, mem(s, 0xF042));
         assertEquals(0, mem(s, 0xF044));
         assertEquals(0, mem(s, 0xF046));
-        assertFalse(s.getN(), "N should be 0");
-        assertTrue(s.getZ(), "Z should be 1");
-        assertTrue(s.getV(), "V should be 1");
-        assertTrue(s.getC(), "C should be 1 (divide-by-zero signal)");
+        var flags = (Pep10Registers) s;
+        assertFalse(flags.getN(), "N should be 0");
+        assertTrue(flags.getZ(), "Z should be 1");
+        assertTrue(flags.getV(), "V should be 1");
+        assertTrue(flags.getC(), "C should be 1 (divide-by-zero signal)");
     }
 }

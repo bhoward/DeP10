@@ -30,7 +30,7 @@ class AddressSpacesTest {
     }
 
     private static State load(String src) {
-        State s = PepHarness.loadSystem(PepHarness.assembleSystem(src), null);
+        State s = OldPepHarness.loadSystem(OldPepHarness.assembleSystem(src), null);
         s.setFancy(true);
         s.setOutput(new ByteArrayOutputStream());
         s.setError(new ByteArrayOutputStream());
