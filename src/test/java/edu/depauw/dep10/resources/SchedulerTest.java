@@ -14,7 +14,7 @@ import static edu.depauw.dep10.resources.PepHarness.mem;
  * scheduler built on the SCALL/SRET context switch of ContextSwitchTest.
  *
  * The trap handler dispatches on the SCALL operand (read from the saved
- * instruction at 10,s): 0 = YIELD, 1 = EXIT, anything else stops the machine
+ * instruction at 11,s): 0 = YIELD, 1 = EXIT, anything else stops the machine
  * with 0x0BAD in Mem[F004]. Processes live in a ring of PCBs linked by a next
  * field. A PCB is 16 bytes:
  *
@@ -109,7 +109,7 @@ class SchedulerTest {
     handler: LDWA   calls,d
             ADDA    1,i
             STWA    calls,d
-            LDWA    10,s
+            LDWA    11,s
             BREQ    yield
             CPWA    1,i
             BREQ    exit
@@ -153,7 +153,7 @@ class SchedulerTest {
     create: STWA    tmpEntry,d
             STWX    tmpPcb,d
             LDWA    10,x
-            SUBA    12,i
+            SUBA    13,i
             STWA    2,x             ; saved SP = frame address
             LDWX    2,x
             LDWA    tmpEntry,d

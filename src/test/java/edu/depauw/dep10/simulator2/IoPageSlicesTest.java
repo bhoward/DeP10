@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import edu.depauw.dep10.simulator2.pep10.Pep10DebugState;
+import edu.depauw.dep10.simulator2.common.BaseState;
 import edu.depauw.dep10.simulator2.common.Device;
 import edu.depauw.dep10.simulator2.common.MemoryDevice;
 import edu.depauw.dep10.simulator2.dep10.ClockDevice;
@@ -64,7 +65,7 @@ public class IoPageSlicesTest {
         }
 
         @Override
-        public void tick() {
+        public void tick(BaseState state) {
             ticks++;
         }
 

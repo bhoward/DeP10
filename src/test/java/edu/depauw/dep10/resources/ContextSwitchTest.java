@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static edu.depauw.dep10.resources.PepHarness.mem;
 
 /**
- * First milestone of the OS concurrency design: SCALL pushes a 12-byte frame
- * (NZVC, A, X, PC, SP, instruction) on the system stack whose top is
+ * First milestone of the OS concurrency design: SCALL pushes a 13-byte frame
+ * (NZVC, A, X, PC, SP, instruction word, operand) on the system stack whose top is
  * Mem[FFFB], and SRET pops one, so a context switch needs no register-saving
  * code. Two hand-built processes take turns through a trap handler that only
  * swaps the stack pointer between two saved frames before executing SRET.
@@ -59,7 +59,7 @@ class ContextSwitchTest {
     main:   LDWA    handler,i
             STWA    0xFFF7,d        ; trap handler vector
             LDWA    sysBT,i
-            SUBA    12,i
+            SUBA    13,i
             STWA    pcbB,d
             LDWX    pcbB,d
             LDWA    procB,i

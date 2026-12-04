@@ -109,7 +109,7 @@ class SemaphoreTest {
     handler: LDWA   calls,d
             ADDA    1,i
             STWA    calls,d
-            LDWA    10,s
+            LDWA    11,s
             BREQ    yield
             CPWA    1,i
             BREQ    exit
@@ -201,7 +201,7 @@ class SemaphoreTest {
     create: STWA    tmpEntry,d
             STWX    tmpPcb,d
             LDWA    10,x
-            SUBA    12,i
+            SUBA    13,i
             STWA    2,x             ; saved SP = frame address
             LDWX    2,x
             LDWA    tmpEntry,d
