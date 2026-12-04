@@ -25,18 +25,7 @@ public class Dep10Table {
 	/** DeP10 has a 13-byte trap frame, because IR1 is a word, not a byte */
 	public static final OpCore SCALL = new Dep10Operation.Dep10OpCore("SCALL", Pep10Table.All) {
 		public void exec(Dep10Registers s, Mode mode) throws Fault {
-			var t = s.readW(Pep10Machine.INITIAL_SP);
-
-			s.writeW(t.plus(-2), s.getOperand()); // don't resolve yet; the handler will do that
-			s.writeW(t.plus(-4), s.getIR1());
-			s.writeW(t.plus(-6), s.getSP());
-			s.writeW(t.plus(-8), s.getPC());
-			s.writeW(t.plus(-10), s.getX());
-			s.writeW(t.plus(-12), s.getA());
-			s.writeB(t.plus(-13), s.getFlags());
-
-			s.setSP(t.plus(-13));
-			s.setPC(s.readW(Pep10Machine.TRAP_HANDLER_POINTER));
+		    Dep10Machine.trap(s);
 		}
 	};
 

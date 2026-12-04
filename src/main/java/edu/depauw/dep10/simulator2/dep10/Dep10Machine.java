@@ -10,6 +10,7 @@ import edu.depauw.dep10.simulator2.Operation;
 import edu.depauw.dep10.simulator2.Shutdown;
 import edu.depauw.dep10.simulator2.State;
 import edu.depauw.dep10.simulator2.Table;
+import edu.depauw.dep10.simulator2.common.BaseState;
 import edu.depauw.dep10.simulator2.common.PlainMemoryDevice;
 import edu.depauw.dep10.simulator2.common.ProtectedMemoryDevice;
 import edu.depauw.dep10.simulator2.common.RegisterFile;
@@ -118,8 +119,15 @@ public class Dep10Machine implements Machine {
 	@Override
 	public Operation fetch(State state) throws Fault {
 		var s = (Dep10Registers) state;
+		var b = (BaseState) state;
 
-		// TODO check s for pending interrupt requests
+		// TODO only do this in user mode
+		if (b.hasPendingInterrupt()) {
+		    var interrupt = b.getPendingInterrupt();
+		    s.setIR1(Word.of(0));
+		    s.setOperand(interrupt.base());
+		    trap(s);
+		}
 
 		var first = s.fetchB(s.getPC());
 		s.setPC(s.getPC().plus(1));
@@ -144,7 +152,13 @@ public class Dep10Machine implements Machine {
 			break;
 
 		case UnimplementedInstruction u:
-			// TODO cause a trap
+			try {
+                trap((Dep10Registers) state);
+            } catch (Fault e) {
+                // This shouldn't happen
+                err.println(e.getMessage());
+                state.pause();
+            }
 			break;
 
 		default:
@@ -152,4 +166,27 @@ public class Dep10Machine implements Machine {
 			state.pause();
 		}
 	}
+
+    /**
+     * Create a trap frame on the system stack.
+     * 
+     * @param state
+     * @throws Fault 
+     */
+    public static void trap(Dep10Registers state) throws Fault {
+        var t = state.readW(Pep10Machine.INITIAL_SP);
+        
+        // TODO enter supervisor mode
+
+        state.writeW(t.plus(-2), state.getOperand());
+        state.writeW(t.plus(-4), state.getIR1());
+        state.writeW(t.plus(-6), state.getSP());
+        state.writeW(t.plus(-8), state.getPC());
+        state.writeW(t.plus(-10), state.getX());
+        state.writeW(t.plus(-12), state.getA());
+        state.writeB(t.plus(-13), state.getFlags());
+
+        state.setSP(t.plus(-13));
+        state.setPC(state.readW(Pep10Machine.TRAP_HANDLER_POINTER));
+    }
 }

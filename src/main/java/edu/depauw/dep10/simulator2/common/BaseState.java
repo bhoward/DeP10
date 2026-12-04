@@ -58,7 +58,8 @@ public class BaseState extends AbstractState implements State {
      */
     public void mount(Word address, Device device) {
         if (!inIoPage(address)) {
-            throw new IllegalArgumentException("Devices can only be mounted in the I/O page (0xFF00 to 0xFFFF): " + address);
+            throw new IllegalArgumentException(
+                    "Devices can only be mounted in the I/O page (0xFF00 to 0xFFFF): " + address);
         }
 
         slices.get(sliceOf(address)).add(device);
@@ -219,12 +220,26 @@ public class BaseState extends AbstractState implements State {
         }
     }
 
-	/**
-	 * Record an interrupt request from one of the devices.
-	 * 
-	 * @param interrupt
-	 */
-	public void request(Interrupt interrupt) {
-		interrupts.add(interrupt);
-	}
+    /**
+     * Record an interrupt request from one of the devices.
+     * 
+     * @param interrupt
+     */
+    public void request(Interrupt interrupt) {
+        interrupts.add(interrupt);
+    }
+
+    /**
+     * @return true if there is at least one pending interrupt request
+     */
+    public boolean hasPendingInterrupt() {
+        return !interrupts.isEmpty();
+    }
+
+    /**
+     * @return the first pending interrupt request
+     */
+    public Interrupt getPendingInterrupt() {
+        return interrupts.removeFirst();
+    }
 }
