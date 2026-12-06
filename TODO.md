@@ -4,6 +4,7 @@ TODO
 * Debugging view: option to skip system code? skip over CALL/SCALL?
 * Others from Pepp: watch expressions, stack trace, byte converter
 * New syntax for macros
+* Call DeCLan compiler from command line
 * Tests!
 
 MMU Thoughts
