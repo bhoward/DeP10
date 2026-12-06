@@ -13,7 +13,6 @@ import edu.depauw.dep10.simulator2.State;
 import edu.depauw.dep10.simulator2.dep10.Dep10Registers;
 import edu.depauw.dep10.simulator2.dep10.ExtensibleTable;
 import edu.depauw.dep10.simulator2.pep10.Pep10Registers;
-import edu.depauw.dep10.util.Word;
 
 public class StatePanel extends JPanel implements TabPanel {
     private static final long serialVersionUID = 661986232642713099L;

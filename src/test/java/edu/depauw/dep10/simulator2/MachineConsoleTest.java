@@ -48,8 +48,7 @@ public class MachineConsoleTest {
         while (state.isRunning()) {
             try {
                 var op = machine.fetch(state);
-                state.setOperation(op);
-                op.execute(state);
+                state.perform(op);
                 state.tick();
             } catch (Fault fault) {
                 machine.handle(fault, state);
