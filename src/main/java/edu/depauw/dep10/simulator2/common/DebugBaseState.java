@@ -141,8 +141,9 @@ public class DebugBaseState extends BaseState implements DebugState {
     }
 
     @Override
-    public void setOperation(Operation op) {
+    public void perform(Operation op) throws Fault {
         current.setOperation(op);
+        op.execute(this);
     }
 
 	@Override

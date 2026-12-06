@@ -205,8 +205,8 @@ public class BaseState extends AbstractState implements State {
     }
 
     @Override
-    public void setOperation(Operation op) {
-        // Ignore when not in debug mode
+    public void perform(Operation op) throws Fault {
+        op.execute(this);
     }
 
     @Override

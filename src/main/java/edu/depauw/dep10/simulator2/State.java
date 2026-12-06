@@ -147,11 +147,13 @@ public interface State {
     void put(FlagRegister flag, boolean value);
 
     /**
-     * Record the operation about to be executed, for tracing.
+     * Execute the operation on this state. Allows the state to control whether
+     * the operation is performed in normal or debug mode.
      * 
      * @param op
+     * @throws Fault 
      */
-    void setOperation(Operation op);
+    void perform(Operation op) throws Fault;
 
     /**
      * Get a single byte of memory for display (for example, in a debugger). This
