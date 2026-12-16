@@ -1,6 +1,7 @@
 package edu.depauw.dep10.driver;
 
 import java.io.BufferedWriter;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -10,14 +11,20 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Properties;
 
 import com.beust.jcommander.JCommander;
 
+import edu.depauw.declan.Reporter;
 import edu.depauw.dep10.assemble.Assembler;
 import edu.depauw.dep10.assemble.Result;
 import edu.depauw.dep10.preprocess.Preprocessor;
 import edu.depauw.dep10.preprocess.Sources;
+import edu.depauw.dep10.simulator2.DebugController;
+import edu.depauw.dep10.simulator2.PlainController;
 import edu.depauw.dep10.simulator2.dep10.Dep10Machine;
 import edu.depauw.dep10.simulator2.pep10.Pep10Image;
 import edu.depauw.dep10.simulator2.pep10.Pep10Machine;
@@ -45,10 +52,12 @@ public class Driver {
             InitialArgs init = new InitialArgs();
             CommandAsm asm = new CommandAsm();
             CommandRun run = new CommandRun();
+            CommandDcl dcl = new CommandDcl();
             JCommander jc = JCommander.newBuilder()
                     .addObject(init)
                     .addCommand("asm", asm)
                     .addCommand("run", run)
+                    .addCommand("dcl", dcl)
                     .build();
             jc.parse(args);
 
@@ -80,6 +89,13 @@ public class Driver {
                         jc.usage("run");
                     } else {
                         doRun(run, log);
+                    }
+                    break;
+                case "dcl":
+                    if (dcl.showHelp) {
+                        jc.usage("dcl");
+                    } else {
+                        doDcl(dcl, log);
                     }
                     break;
                 default:
@@ -222,7 +238,7 @@ public class Driver {
         // TODO use the log for errors
 
         if (run.trace == null) {
-            var control = new edu.depauw.dep10.simulator2.PlainController(machine, image);
+            var control = new PlainController(machine, image);
             var finalOut = out;
             var finalErr = err;
             control.run(state -> {
@@ -233,7 +249,7 @@ public class Driver {
                 finalErr.flush();
             });
         } else {
-            var control = new edu.depauw.dep10.simulator2.DebugController(machine, image);
+            var control = new DebugController(machine, image);
             var finalOut = out;
             var finalErr = err;
             control.run(state -> {
@@ -253,6 +269,54 @@ public class Driver {
                     System.err.println("Unable to open tracing output: " + run.trace);
                 }
             });
+        }
+    }
+
+    private static void doDcl(CommandDcl dcl, ErrorLog log) {
+        String source = null;
+
+        try {
+            if (dcl.sourceFile != null) {
+                var sourcePath = Path.of(dcl.sourceFile);
+                source = Files.readString(sourcePath);
+            } else if (!dcl.sourceList.isEmpty()) {
+                // Only use the first provided source file
+                var sourcePath = Path.of(dcl.sourceList.getFirst());
+                source = Files.readString(sourcePath);
+            } else {
+                source = new String(System.in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        } catch (IOException e) {
+            // Just give up
+            System.err.println(e.getMessage());
+            System.exit(1);
+        }
+
+        var err = new ByteArrayOutputStream();
+        var reporter = new Reporter(new PrintStream(err, true));
+
+        var asmCode = edu.depauw.declan.DeCLan.run(source, reporter);
+
+        if (dcl.outputFile != null) {
+            try (var out = new BufferedWriter(new FileWriter(dcl.outputFile))) {
+                out.write(asmCode);
+            } catch (IOException e) {
+                reporter.error(0, e.getMessage());
+            }
+        } else {
+            System.out.println(asmCode);
+        }
+
+        if (reporter.hadError()) {
+            if (dcl.errorFile != null) {
+                try (var out = new BufferedWriter(new FileWriter(dcl.errorFile))) {
+                    out.write(err.toString());
+                } catch (IOException e) {
+                    System.err.println("Error writing error file!");
+                }
+            } else {
+                System.err.println(err.toString());
+            }
         }
     }
 }
