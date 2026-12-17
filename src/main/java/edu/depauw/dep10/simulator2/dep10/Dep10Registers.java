@@ -42,6 +42,24 @@ public interface Dep10Registers extends Pep10Registers {
         }
     };
 
+    /** The P flag is bit 7 of the flags byte: set while in supervisor mode. */
+    static final int SUPERVISOR_BIT = 0x80;
+
+    /**
+     * @return true if the machine is in supervisor mode (the P flag is set)
+     */
+    default boolean isSupervisor() {
+        return (getFlags().value() & SUPERVISOR_BIT) != 0;
+    }
+
+    /**
+     * Set or clear the P flag, leaving the other flags alone.
+     */
+    default void setSupervisor(boolean supervisor) {
+        var flags = getFlags().value();
+        setFlags(UByte.of(supervisor ? (flags | SUPERVISOR_BIT) : (flags & ~SUPERVISOR_BIT)));
+    }
+
     default Word getH() {
         return get(H);
     }

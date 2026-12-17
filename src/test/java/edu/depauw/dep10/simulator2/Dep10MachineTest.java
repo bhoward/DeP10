@@ -194,6 +194,7 @@ public class Dep10MachineTest {
         assertEquals(0xABCD, taken.getPC().value());
 
         var notTaken = start("09 30 AB CD");
+        notTaken.setFlags(UByte.of(0x00)); // the machine boots in supervisor mode, so clear P
         step(notTaken);
         assertEquals(4, notTaken.getPC().value());
     }

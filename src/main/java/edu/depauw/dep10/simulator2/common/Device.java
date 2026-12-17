@@ -1,5 +1,7 @@
 package edu.depauw.dep10.simulator2.common;
 
+import java.util.Optional;
+
 import edu.depauw.dep10.simulator2.DebugState;
 import edu.depauw.dep10.simulator2.Fault;
 import edu.depauw.dep10.simulator2.Machine;
@@ -17,6 +19,20 @@ public interface Device {
      * @param state 
      */
     void tick(BaseState state);
+
+    /**
+     * Ask whether this device is requesting an interrupt. The request is a level,
+     * not an event: it stays up until the device itself clears it (for example,
+     * when the operating system reloads a timer). The machine asks every device
+     * before each instruction that runs in user mode, in the order the devices
+     * were mounted, and the first one that is requesting is served.
+     * 
+     * @return the interrupt this device is requesting, or empty if it is not
+     *         requesting one
+     */
+    default Optional<Interrupt> interruptRequest() {
+        return Optional.empty();
+    }
 
     /**
      * @param address
