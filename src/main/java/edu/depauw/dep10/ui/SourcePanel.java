@@ -641,6 +641,7 @@ public class SourcePanel extends JPanel implements SearchListener {
                 var newFile = new File(chooser.getCurrentDirectory(), DEFAULT_FILENAME);
                 srcTextArea.load(FileLocation.create(newFile));
                 srcGutter.removeAllTrackingIcons();
+                tabs.setSelectedComponent(csp);
                 setBuildNeeded();
             } catch (IOException e1) {
                 // TODO display error message?
@@ -670,6 +671,7 @@ public class SourcePanel extends JPanel implements SearchListener {
                 try {
                     srcTextArea.load(FileLocation.create(chooser.getSelectedFile()));
                     srcGutter.removeAllTrackingIcons();
+                    tabs.setSelectedComponent(csp);
 
                     if (chooser.getSelectedFile().getName().endsWith(".dcl")) {
                         srcTextArea.setSyntaxEditingStyle("text/declan"); // TODO use constants
