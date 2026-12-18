@@ -111,6 +111,7 @@ public class Dep10Machine implements Machine {
 		try {
 			state.setPC(state.readW(Pep10Machine.INITIAL_PC));
 			state.setSP(state.readW(Pep10Machine.INITIAL_SP));
+			state.setSupervisor(true); // the machine boots in supervisor mode
 		} catch (Fault fault) {
 			err.println("Unable to initialize machine registers: " + fault.getMessage());
 		}
@@ -121,12 +122,15 @@ public class Dep10Machine implements Machine {
 		var s = (Dep10Registers) state;
 		var b = (BaseState) state;
 
-		// TODO only do this in user mode
-		if (b.hasPendingInterrupt()) {
-		    var interrupt = b.getPendingInterrupt();
-		    s.setIR1(Word.of(0));
-		    s.setOperand(interrupt.base());
-		    trap(s);
+		// Devices are only asked about interrupts in user mode; supervisor mode
+		// (where every trap handler starts) runs until it returns with SRET
+		if (!s.isSupervisor()) {
+			var request = b.pollInterrupt();
+			if (request.isPresent()) {
+				s.setIR1(Word.of(0));
+				s.setOperand(request.get().base());
+				trap(s);
+			}
 		}
 
 		var first = s.fetchB(s.getPC());
@@ -176,8 +180,6 @@ public class Dep10Machine implements Machine {
     public static void trap(Dep10Registers state) throws Fault {
         var t = state.readW(Pep10Machine.INITIAL_SP);
         
-        // TODO enter supervisor mode
-
         state.writeW(t.plus(-2), state.getOperand());
         state.writeW(t.plus(-4), state.getIR1());
         state.writeW(t.plus(-6), state.getSP());
@@ -186,6 +188,8 @@ public class Dep10Machine implements Machine {
         state.writeW(t.plus(-12), state.getA());
         state.writeB(t.plus(-13), state.getFlags());
 
+        // The frame holds the mode that was interrupted; the handler runs in supervisor mode
+        state.setSupervisor(true);
         state.setSP(t.plus(-13));
         state.setPC(state.readW(Pep10Machine.TRAP_HANDLER_POINTER));
     }

@@ -104,16 +104,33 @@ public class TimerDeviceTest {
     }
 
     @Test
-    public void loadingZeroDoesNotCancelAnExpiryThatIsWaiting() throws Fault {
+    public void loadingZeroClearsAnExpiryThatIsWaiting() throws Fault {
         load(2);
         ticks(2);
         assertTrue(expired());
         load(0);
-        assertTrue(expired());
+        assertFalse(expired());
         ticks(5);
-        assertTrue(expired());
+        assertFalse(expired());
         load(1);
         assertFalse(expired());
+        ticks(1);
+        assertTrue(expired());
+    }
+
+    @Test
+    public void anExpiredTimerRequestsAnInterruptUntilItIsWrittenTo() throws Fault {
+        assertTrue(timer.interruptRequest().isEmpty());
+        load(2);
+        ticks(1);
+        assertTrue(timer.interruptRequest().isEmpty());
+        ticks(1);
+        assertEquals(BASE, timer.interruptRequest().get().base());
+        ticks(10); // the request is a level: it stays up
+        assertEquals(BASE, timer.interruptRequest().get().base());
+        load(7); // any write clears it
+        assertTrue(timer.interruptRequest().isEmpty());
+        assertTrue(state.pollInterrupt().isEmpty());
     }
 
     @Test

@@ -1,5 +1,7 @@
 package edu.depauw.dep10.simulator2.dep10;
 
+import java.util.Optional;
+
 import edu.depauw.dep10.simulator2.Action;
 import edu.depauw.dep10.simulator2.DebugState;
 import edu.depauw.dep10.simulator2.Fault;
@@ -22,16 +24,15 @@ import edu.depauw.dep10.util.Word;
  * gives the instructions left; a write loads a new value.</li>
  * <li>2: status, read only. Bit 0 is set while the timer is expired.</li>
  * </ul>
- * The device only counts. Raising the timer trap (and making it wait until the
- * program is back in user mode and has run one instruction) is the job of the
- * machine, which asks {@link #isExpired()} after each step. As in the original
- * fancy machine, an expiry stays pending until the OS loads a non-zero value, so
- * loading zero does not cancel a trap that is already waiting.
+ * An expired timer requests an interrupt, and keeps requesting it until the
+ * operating system writes to the countdown. Any write clears the request, even a
+ * write of zero. The machine only looks at the request in user mode, so an expiry
+ * that happens while the operating system is running waits until the program is
+ * back in user mode, unless the operating system reloads the timer first.
  * <p>
- * The state is the loaded value, the number of ticks since it was loaded, and
- * whether an expiry is being carried over from before a load of zero. The value
- * a program reads is computed from these, so {@link #untick()} (one tick back)
- * and undoing a write in debug mode put everything back exactly.
+ * The state is the loaded value and the number of ticks since it was loaded. The
+ * value a program reads is computed from these, so {@link #untick()} (one tick
+ * back) and undoing a write in debug mode put everything back exactly.
  */
 public class TimerDevice implements Device {
     public static final int SIZE = 3;
@@ -41,7 +42,6 @@ public class TimerDevice implements Device {
     private final Word base;
     private int loaded = 0;
     private long elapsed = 0;
-    private boolean carried = false;
 
     /**
      * Construct a timer to be mounted at the given base address.
@@ -60,17 +60,19 @@ public class TimerDevice implements Device {
         return (int) Math.max(0, loaded - elapsed);
     }
 
-    /** @return true if the timer has counted down to zero and the OS has not loaded a new value since */
+    /** @return true if the timer has counted down to zero and the OS has not written to it since */
     public boolean isExpired() {
-        return carried || (loaded > 0 && elapsed >= loaded);
+        return loaded > 0 && elapsed >= loaded;
     }
 
     @Override
     public void tick(BaseState state) {
         elapsed++;
-        if (elapsed == loaded) {
-        	state.request(new Interrupt(base));
-        }
+    }
+
+    @Override
+    public Optional<Interrupt> interruptRequest() {
+        return isExpired() ? Optional.of(new Interrupt(base)) : Optional.empty();
     }
 
     @Override
@@ -113,13 +115,11 @@ public class TimerDevice implements Device {
         throw new Fault("Nothing to read in the timer at offset " + off);
     }
 
-    private record Reload(TimerDevice timer, int oldLoaded, long oldElapsed, boolean oldCarried, int newLoaded)
-            implements Action {
+    private record Reload(TimerDevice timer, int oldLoaded, long oldElapsed, int newLoaded) implements Action {
         @Override
         public void undo(DebugState state) {
             timer.loaded = oldLoaded;
             timer.elapsed = oldElapsed;
-            timer.carried = oldCarried;
         }
 
         @Override
@@ -141,8 +141,7 @@ public class TimerDevice implements Device {
             throw new Fault("Cannot write to the timer at offset " + off);
         }
 
-        // A pending expiry survives loading zero, but not loading a real value
-        carried = next == 0 && isExpired();
+        // Any write clears a request that is waiting
         loaded = next;
         elapsed = 0;
     }
@@ -151,8 +150,7 @@ public class TimerDevice implements Device {
     public void writeB(Word address, UByte value, DebugState state) throws Fault {
         var oldLoaded = loaded;
         var oldElapsed = elapsed;
-        var oldCarried = carried;
         writeB(address, value);
-        state.record(new Reload(this, oldLoaded, oldElapsed, oldCarried, loaded));
+        state.record(new Reload(this, oldLoaded, oldElapsed, loaded));
     }
 }

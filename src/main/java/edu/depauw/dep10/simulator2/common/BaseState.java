@@ -4,6 +4,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import edu.depauw.dep10.simulator2.AbstractState;
 import edu.depauw.dep10.simulator2.Fault;
@@ -25,7 +26,6 @@ public class BaseState extends AbstractState implements State {
     private final List<List<Device>> slices; // devices mounted in each 16-byte slice of the I/O page
     private static final List<Device> NO_DEVICES = List.of();
     protected final RegisterFile registerFile;
-    protected final List<Interrupt> interrupts;
 
     /**
      * Construct a {@link State} with the given memory and registers.
@@ -41,7 +41,6 @@ public class BaseState extends AbstractState implements State {
             slices.add(new ArrayList<>());
         }
         this.registerFile = registerFile;
-        this.interrupts = new ArrayList<>();
     }
 
     /**
@@ -221,25 +220,20 @@ public class BaseState extends AbstractState implements State {
     }
 
     /**
-     * Record an interrupt request from one of the devices.
+     * Ask the devices, in the order they were mounted, whether any of them is
+     * requesting an interrupt. Nothing is queued: a device keeps requesting until
+     * it clears its own request.
      * 
-     * @param interrupt
+     * @return the first interrupt that a device is requesting, or empty if none is
      */
-    public void request(Interrupt interrupt) {
-        interrupts.add(interrupt);
-    }
+    public Optional<Interrupt> pollInterrupt() {
+        for (var device : devices) {
+            var request = device.interruptRequest();
+            if (request.isPresent()) {
+                return request;
+            }
+        }
 
-    /**
-     * @return true if there is at least one pending interrupt request
-     */
-    public boolean hasPendingInterrupt() {
-        return !interrupts.isEmpty();
-    }
-
-    /**
-     * @return the first pending interrupt request
-     */
-    public Interrupt getPendingInterrupt() {
-        return interrupts.removeFirst();
+        return Optional.empty();
     }
 }
