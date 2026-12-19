@@ -1,7 +1,6 @@
 TODO
 -------
-* Settings -- allow choice of version/extensions?
-* Remember settings, font size, and current directory on exit
+* Settings -- allow choice of version/extensions? remember font size?
 * Debugging view: option to skip system code? skip over CALL/SCALL? Add system listing for stepping and breakpoints
 * Others from Pepp: watch expressions, stack trace, byte converter
 * New syntax for macros

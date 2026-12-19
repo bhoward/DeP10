@@ -5,10 +5,14 @@ import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.prefs.Preferences;
 import java.util.stream.Collectors;
 
 import javax.swing.AbstractAction;
@@ -17,6 +21,7 @@ import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JEditorPane;
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
@@ -30,12 +35,12 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextAreaEditorKit;
 import org.fife.ui.rtextarea.RTextArea;
 
 import com.formdev.flatlaf.util.SystemInfo;
-
 
 public class MainFrame extends JFrame {
     private static final long serialVersionUID = 7189716789380272250L;
@@ -43,7 +48,6 @@ public class MainFrame extends JFrame {
     static final String APP_TITLE = "DeP10 IDE";
 
     SourcePanel source;
-//    OutputPanel listing;
     OutputPanel symbols;
     OutputPanel object;
     TerminalPanel terminal;
@@ -56,6 +60,10 @@ public class MainFrame extends JFrame {
 
     private JComboBox<SourceType> sourceType;
     private JTabbedPane tabs;
+    
+    private final Preferences prefs = Preferences.userNodeForPackage(MainFrame.class);
+    
+    private JFileChooser chooser;
 
     private volatile boolean fancy = false;
 
@@ -65,17 +73,40 @@ public class MainFrame extends JFrame {
     }
 
     public MainFrame() {
-        setSize(800, 600);
         setTitle(APP_TITLE);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        
+        var x = prefs.getInt("windowX", 100);
+        var y = prefs.getInt("windowY", 100);
+        int width = prefs.getInt("windowWidth", 800);
+        int height = prefs.getInt("windowHeight", 600);
+        setBounds(x, y, width, height);
+        
+        chooser = new JFileChooser(new File(prefs.get("homeDirectory", ".")));
+        var pepFilter = new FileNameExtensionFilter("Pep source", "pep");
+        var dclFilter = new FileNameExtensionFilter("DeCLan source", "dcl");
+        chooser.setFileFilter(pepFilter);
+        chooser.addChoosableFileFilter(dclFilter);
+
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                prefs.putInt("windowX", getX());
+                prefs.putInt("windowY", getY());
+                prefs.putInt("windowWidth", getWidth());
+                prefs.putInt("windowHeight", getHeight());
+                
+                prefs.put("homeDirectory", chooser.getCurrentDirectory().getPath());
+                
+                dispose();
+                System.exit(0);
+            }
+        });
 
         source = new SourcePanel(this, "source");
 
         tabs = new JTabbedPane(JTabbedPane.TOP);
 
-//        listing = new OutputPanel("listing");
-//        tabs.add(listing.getTitle(), listing);
-        
         symbols = new OutputPanel("symbols");
         tabs.add(symbols.getTitle(), symbols);
 
@@ -95,7 +126,6 @@ public class MainFrame extends JFrame {
         tabs.add(tracePanel.getTitle(), tracePanel);
         
         statePanel = new StatePanel();
-//        tabs.add(statePanel.getTitle(), statePanel);
         
         var hsplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, tabs, statePanel);
 
@@ -122,12 +152,16 @@ public class MainFrame extends JFrame {
         this.add(tools, BorderLayout.NORTH);
 
         pack();
-        setLocationRelativeTo(null);
+
         vsplit.setDividerLocation(0.5);
         hsplit.setResizeWeight(1.0);
         hsplit.setDividerLocation(0.6);
     }
 
+    public JFileChooser getChooser() {
+        return chooser;
+    }
+    
     public JMenuBar createMenuBar(JToolBar tools) {
         var menuBar = new JMenuBar();
 
@@ -220,7 +254,8 @@ public class MainFrame extends JFrame {
             fileMenu.add(new JMenuItem(new AbstractAction("Exit") {
                 @Override
                 public void actionPerformed(ActionEvent e) {
-                    MainFrame.this.dispose(); // TODO check whether it is OK to close
+                    // TODO check whether it is OK to close
+                    dispatchEvent(new WindowEvent(MainFrame.this, WindowEvent.WINDOW_CLOSING));
                 }
             }));
 

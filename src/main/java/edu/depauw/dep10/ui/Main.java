@@ -1,6 +1,7 @@
 package edu.depauw.dep10.ui;
 
 import java.awt.Desktop;
+import java.awt.desktop.QuitStrategy;
 
 import javax.swing.SwingUtilities;
 
@@ -37,6 +38,9 @@ public class Main {
                 else
                     response.cancelQuit();
             });
+        }
+        if (desktop.isSupported(Desktop.Action.APP_QUIT_STRATEGY)) {
+            desktop.setQuitStrategy(QuitStrategy.CLOSE_ALL_WINDOWS);
         }
 
         SwingUtilities.invokeLater(() -> frame.setVisible(true));

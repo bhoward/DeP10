@@ -24,7 +24,6 @@ import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.KeyStroke;
 import javax.swing.UIManager;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.text.BadLocationException;
 
 import org.fife.rsta.ui.CollapsibleSectionPanel;
@@ -58,6 +57,8 @@ public class SourcePanel extends JPanel implements SearchListener {
     public static final Font DEFAULT_FONT = new Font(Font.MONOSPACED, Font.PLAIN, 12);
 
     private MainFrame parent;
+    
+    private JFileChooser chooser;
 
     private FindDialog findDialog;
     private ReplaceDialog replaceDialog;
@@ -70,8 +71,6 @@ public class SourcePanel extends JPanel implements SearchListener {
     private StatusBar statusBar;
     private CollapsibleSectionPanel csp;
     private JTabbedPane tabs;
-
-    private JFileChooser chooser;
 
     private Action showFindBarAction;
     private Action showReplaceBarAction;
@@ -97,12 +96,8 @@ public class SourcePanel extends JPanel implements SearchListener {
     public SourcePanel(MainFrame parent, String name) {
         this.parent = parent;
 
-        this.chooser = new JFileChooser();
-        var pepFilter = new FileNameExtensionFilter("Pep source", "pep");
-        var dclFilter = new FileNameExtensionFilter("DeCLan source", "dcl");
-        chooser.setFileFilter(pepFilter);
-        chooser.addChoosableFileFilter(dclFilter);
-
+        this.chooser = parent.getChooser();
+        
         this.findDialog = new FindDialog(parent, this);
         this.replaceDialog = new ReplaceDialog(parent, this);
 
