@@ -116,14 +116,7 @@ public class RandomDeviceTest {
     }
 
     @Test
-    public void normalMachineUsesAGivenSeed() throws Fault {
-        var machine = new Dep10Machine(System.in, System.out, System.err, 42L);
-        var state = machine.init(RandomDeviceTest::zeroMemory);
-        assertEquals(expected(42, 1).get(0), state.readW(Dep10Machine.RANDOM).value());
-    }
-
-    @Test
-    public void normalMachineIsUnpredictableWithoutASeed() throws Fault {
+    public void normalMachineIsUnpredictable() throws Fault {
         var first = new Dep10Machine().init(RandomDeviceTest::zeroMemory);
         var second = new Dep10Machine().init(RandomDeviceTest::zeroMemory);
         var a = new ArrayList<Integer>();

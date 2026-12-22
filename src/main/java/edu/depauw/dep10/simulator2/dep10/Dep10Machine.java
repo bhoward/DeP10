@@ -46,7 +46,6 @@ public class Dep10Machine implements Machine {
 	private final InputStream in;
 	private final PrintStream out;
 	private final PrintStream err;
-	private final Long seed; // null if none was given
 
 	static {
 		TABLE = new ExtensibleTable(Pep10Table.UNIMPLEMENTED);
@@ -66,19 +65,9 @@ public class Dep10Machine implements Machine {
 	 * to the error stream.
 	 */
 	public Dep10Machine(InputStream in, PrintStream out, PrintStream err) {
-		this(in, out, err, null);
-	}
-
-	/**
-	 * Like {@link #Dep10Machine(InputStream, PrintStream, PrintStream)}, with a
-	 * seed for the random number generator. A null seed means unpredictable
-	 * numbers in normal runs and the default seed in debug runs.
-	 */
-	public Dep10Machine(InputStream in, PrintStream out, PrintStream err, Long seed) {
 		this.in = in;
 		this.out = out;
 		this.err = err;
-		this.seed = seed;
 	}
 
 	@Override
@@ -98,8 +87,7 @@ public class Dep10Machine implements Machine {
 		state.mount(Pep10Machine.CHARIN, console);
 		state.mount(Pep10Machine.SHUTDOWN, shutdown);
 		state.mount(CLOCK, new ClockDevice(CLOCK));
-		var source = (seed == null) ? RandomSource.entropy() : new SeededSource(seed);
-		state.mount(RANDOM, new RandomDevice(RANDOM, source));
+		state.mount(RANDOM, new RandomDevice(RANDOM, RandomSource.entropy()));
 
 		image.loadInto(memory);
 		initializeRegisters(state);
@@ -119,7 +107,7 @@ public class Dep10Machine implements Machine {
 		state.mount(Pep10Machine.CHARIN, console);
 		state.mount(Pep10Machine.SHUTDOWN, shutdown);
 		state.mount(CLOCK, new ClockDevice(CLOCK));
-		var source = new SeededSource(seed == null ? SeededSource.DEFAULT_SEED : seed);
+		var source = new SeededSource(SeededSource.DEFAULT_SEED);
 		state.mount(RANDOM, new RandomDevice(RANDOM, source));
 
 		image.loadInto(memory);
