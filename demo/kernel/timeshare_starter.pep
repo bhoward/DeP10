@@ -13,8 +13,8 @@
 ;
 ; How a switch works
 ; ------------------
-; SCALL pushes a 12-byte frame on the system stack: the flags, A, X, the
-; return PC and the user SP, plus the SCALL opcode and operand. It then jumps
+; SCALL pushes a 13-byte frame on the system stack: the flags, A, X, the
+; return PC and the user SP, plus the instruction word and operand. It then jumps
 ; to the trap handler (the address stored at 0xFFF7). SRET pops such a frame,
 ; resuming whatever program the frame describes, and sets the system stack
 ; pointer to just above the popped frame. So to resume a DIFFERENT program the
@@ -91,9 +91,9 @@ sysB:     .BLOCK  64
 sysBT:    .WORD   0
 
 ;----------------------------------------------------------------------
-; Trap handler: dispatch on the SCALL operand (saved at 10,s)
+; Trap handler: dispatch on the SCALL operand (saved at 11,s)
 ;----------------------------------------------------------------------
-handler:  LDWA    10,s
+handler:  LDWA    11,s
           BREQ    yield         ; 0 = YIELD
           CPWA    1,i
           BREQ    exit          ; 1 = EXIT
@@ -153,7 +153,7 @@ halt:     LDBA    0,i
 create:   STWA    tmpEntry,d
           STWX    tmpPcb,d
           LDWA    stSys,x
-          SUBA    12,i
+          SUBA    13,i
           STWA    stSP,x        ; saved SP = frame address
           LDWX    stSP,x
           LDWA    tmpEntry,d
