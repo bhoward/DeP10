@@ -72,6 +72,28 @@ public final class PepHarness {
         return out.toString(StandardCharsets.US_ASCII);
     }
 
+    /**
+     * Assembles source as System Code and runs it with no OS image, like the editor does for a file that brings
+     * its own kernel. Returns the final state.
+     */
+    public static State runSystem(String source, int stepLimit) {
+        return runSystem(source, stepLimit, new ByteArrayOutputStream());
+    }
+
+    /** As above, writing the console output to out. */
+    public static State runSystem(String source, int stepLimit, ByteArrayOutputStream out) {
+        var image = new Pep10Image();
+        image.addString(assembleSystem(source));
+        return execute(image, stepLimit, null, out);
+    }
+
+    /** As runSystem, but returns everything the program wrote to the console output. */
+    public static String runSystemForOutput(String source, int stepLimit) {
+        var out = new ByteArrayOutputStream();
+        runSystem(source, stepLimit, out);
+        return out.toString(StandardCharsets.US_ASCII);
+    }
+
     /** Reads a 16-bit memory word, for checking a fixed scratch address the driver code wrote a result to. */
     public static int mem(State state, int addr) {
         return state.peekW(Word.of(addr)).value();

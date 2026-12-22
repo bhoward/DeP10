@@ -89,7 +89,7 @@ sysCT:   .WORD   0
 ;----------------------------------------------------------------------
 ; Trap handler: dispatch on the SCALL operand
 ;----------------------------------------------------------------------
-handler: LDWA    10,s
+handler: LDWA    11,s
          BREQ    yield
          CPWA    1,i
          BREQ    exit
@@ -184,7 +184,7 @@ halt:    LDBA    0,i
 create:  STWA    tmpEntry,d
          STWX    tmpPcb,d
          LDWA    10,x
-         SUBA    12,i
+         SUBA    13,i
          STWA    2,x
          LDWX    2,x
          LDWA    tmpEntry,d

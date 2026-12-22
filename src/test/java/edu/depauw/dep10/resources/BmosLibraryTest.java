@@ -31,11 +31,8 @@ class BmosLibraryTest {
     @Test
     @DisplayName("puts, puthex, charOut and pwrOff work as System Code with no OS image")
     void printsAndPowersOff() {
-        var s = OldPepHarness.loadSystem(OldPepHarness.assembleSystem(PROGRAM), null);
         var out = new java.io.ByteArrayOutputStream();
-        s.setOutput(out);
-        new edu.depauw.dep10.oldsimulator.Simulator(s).run(new edu.depauw.dep10.oldsimulator.StepCountController(
-                new edu.depauw.dep10.oldsimulator.PlainController(), 10_000));
+        var s = PepHarness.runSystem(PROGRAM, 10_000, out);
         assertFalse(s.isRunning(), "machine should have powered off");
         assertEquals("hex: BEEF0A05\n", out.toString(java.nio.charset.StandardCharsets.US_ASCII));
     }
