@@ -39,6 +39,9 @@ public class CommandRun {
 	@Parameter(names = "--fancy", description = "Fancy machine: supervisor/user modes, timer at 0xFFF5, invalid-instruction trap.", order = 9)
 	public boolean fancy = false;
 
+	@Parameter(names = "--seed", description = "Seed for the random number generator (fancy machine only).", order = 10)
+	public Long seed = null;
+
 	@Parameter(names = {"-m", "--max"}, description = "Maximum number of instructions (0 for unlimited).", order = 8)
 	public int max = 125000;
 }

@@ -225,7 +225,7 @@ public class Driver {
             return;
         }
 
-        var machine = (run.fancy) ? new Dep10Machine(in, out, err) : new Pep10Machine(in, out, err);
+        var machine = (run.fancy) ? new Dep10Machine(in, out, err, run.seed) : new Pep10Machine(in, out, err);
         var image = new Pep10Image();
 
         for (var param : run.parameters) {

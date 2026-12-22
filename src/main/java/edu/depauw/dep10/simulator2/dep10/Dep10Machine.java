@@ -23,7 +23,8 @@ import edu.depauw.dep10.util.Word;
 
 /**
  * Configuration class for the DeP10 machine: Pep/10 with the extension
- * instructions, the H register, and the real time clock.
+ * instructions, the H register, the real time clock, and a random number
+ * generator.
  */
 public class Dep10Machine implements Machine {
 	private static final int MEMORY_SIZE = 65536;
@@ -34,11 +35,18 @@ public class Dep10Machine implements Machine {
 	 */
 	public static final Word CLOCK = Word.of(0xFF00);
 
+	/**
+	 * The random number generator occupies the 16-byte slice 0xFF40 to 0xFF4F of
+	 * the I/O page.
+	 */
+	public static final Word RANDOM = Word.of(0xFF40);
+
 	private static final ExtensibleTable TABLE;
 
 	private final InputStream in;
 	private final PrintStream out;
 	private final PrintStream err;
+	private final Long seed; // null if none was given
 
 	static {
 		TABLE = new ExtensibleTable(Pep10Table.UNIMPLEMENTED);
@@ -58,9 +66,19 @@ public class Dep10Machine implements Machine {
 	 * to the error stream.
 	 */
 	public Dep10Machine(InputStream in, PrintStream out, PrintStream err) {
+		this(in, out, err, null);
+	}
+
+	/**
+	 * Like {@link #Dep10Machine(InputStream, PrintStream, PrintStream)}, with a
+	 * seed for the random number generator. A null seed means unpredictable
+	 * numbers in normal runs and the default seed in debug runs.
+	 */
+	public Dep10Machine(InputStream in, PrintStream out, PrintStream err, Long seed) {
 		this.in = in;
 		this.out = out;
 		this.err = err;
+		this.seed = seed;
 	}
 
 	@Override
@@ -80,6 +98,8 @@ public class Dep10Machine implements Machine {
 		state.mount(Pep10Machine.CHARIN, console);
 		state.mount(Pep10Machine.SHUTDOWN, shutdown);
 		state.mount(CLOCK, new ClockDevice(CLOCK));
+		var source = (seed == null) ? RandomSource.entropy() : new SeededSource(seed);
+		state.mount(RANDOM, new RandomDevice(RANDOM, source));
 
 		image.loadInto(memory);
 		initializeRegisters(state);
@@ -99,6 +119,8 @@ public class Dep10Machine implements Machine {
 		state.mount(Pep10Machine.CHARIN, console);
 		state.mount(Pep10Machine.SHUTDOWN, shutdown);
 		state.mount(CLOCK, new ClockDevice(CLOCK));
+		var source = new SeededSource(seed == null ? SeededSource.DEFAULT_SEED : seed);
+		state.mount(RANDOM, new RandomDevice(RANDOM, source));
 
 		image.loadInto(memory);
 		initializeRegisters(state);
