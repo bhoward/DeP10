@@ -41,6 +41,13 @@ public class Dep10Machine implements Machine {
 	 */
 	public static final Word RANDOM = Word.of(0xFF40);
 
+	/**
+	 * The countdown timer occupies the first three bytes of the 16-byte slice
+	 * 0xFF10 to 0xFF1F: the countdown word, then a status byte. The OS refers to
+	 * it by this constant, so it can move without changing the programs.
+	 */
+	public static final Word TIMER = Word.of(0xFF10);
+
 	private static final ExtensibleTable TABLE;
 
 	private final InputStream in;
@@ -88,6 +95,7 @@ public class Dep10Machine implements Machine {
 		state.mount(Pep10Machine.SHUTDOWN, shutdown);
 		state.mount(CLOCK, new ClockDevice(CLOCK));
 		state.mount(RANDOM, new RandomDevice(RANDOM, RandomSource.entropy()));
+		state.mount(TIMER, new TimerDevice(TIMER));
 
 		image.loadInto(memory);
 		initializeRegisters(state);
@@ -109,6 +117,7 @@ public class Dep10Machine implements Machine {
 		state.mount(CLOCK, new ClockDevice(CLOCK));
 		var source = new SeededSource(SeededSource.DEFAULT_SEED);
 		state.mount(RANDOM, new RandomDevice(RANDOM, source));
+		state.mount(TIMER, new TimerDevice(TIMER));
 
 		image.loadInto(memory);
 		initializeRegisters(state);
