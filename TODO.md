@@ -1,7 +1,10 @@
 TODO
 -------
 * Settings -- allow choice of version/extensions? remember font size?
+  + create Config objects for each combination of machine, devices, OS, macros, ...
+  + use these to populate list of choices in UI and from command line
 * Debugging view: option to skip system code? skip over CALL/SCALL? Add system listing for stepping and breakpoints
+* Remove dependence on com.hermant.terminal
 * Others from Pepp: watch expressions, stack trace, byte converter
 * New syntax for macros
 * Tests!
