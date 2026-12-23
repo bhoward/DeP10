@@ -23,7 +23,8 @@ import edu.depauw.dep10.util.Word;
 
 /**
  * Configuration class for the DeP10 machine: Pep/10 with the extension
- * instructions, the H register, and the real time clock.
+ * instructions, the H register, the real time clock, and a random number
+ * generator.
  */
 public class Dep10Machine implements Machine {
 	private static final int MEMORY_SIZE = 65536;
@@ -33,6 +34,12 @@ public class Dep10Machine implements Machine {
 	 * page.
 	 */
 	public static final Word CLOCK = Word.of(0xFF00);
+
+	/**
+	 * The random number generator occupies the 16-byte slice 0xFF40 to 0xFF4F of
+	 * the I/O page.
+	 */
+	public static final Word RANDOM = Word.of(0xFF40);
 
 	private static final ExtensibleTable TABLE;
 
@@ -80,6 +87,7 @@ public class Dep10Machine implements Machine {
 		state.mount(Pep10Machine.CHARIN, console);
 		state.mount(Pep10Machine.SHUTDOWN, shutdown);
 		state.mount(CLOCK, new ClockDevice(CLOCK));
+		state.mount(RANDOM, new RandomDevice(RANDOM, RandomSource.entropy()));
 
 		image.loadInto(memory);
 		initializeRegisters(state);
@@ -99,6 +107,8 @@ public class Dep10Machine implements Machine {
 		state.mount(Pep10Machine.CHARIN, console);
 		state.mount(Pep10Machine.SHUTDOWN, shutdown);
 		state.mount(CLOCK, new ClockDevice(CLOCK));
+		var source = new SeededSource(SeededSource.DEFAULT_SEED);
+		state.mount(RANDOM, new RandomDevice(RANDOM, source));
 
 		image.loadInto(memory);
 		initializeRegisters(state);
