@@ -7,6 +7,7 @@ TODO
 * Remove dependence on com.hermant.terminal
 * Others from Pepp: watch expressions, stack trace, byte converter
 * New syntax for macros
+* Assembler: sections map to pages (or at least allow .ALIGN 256)?
 * Tests!
 
 MMU Thoughts
@@ -23,7 +24,7 @@ Additional Ideas
 * Include A, X, H, and others (PC? SP? Flags?? Constant zero??) as some of the 256 pseudo-registers?
 * Have a fairly complete set of "register-register" ops in an extension table; RISC-like?
 * Simulate a floating-point unit as one of the hardware devices
-* Real-time clock, random number generator, network adapter??
+* Disk controller, network adapter??
 * Simulate access to external storage, for a file system (OS might not fit in 64K anymore...)
 * Relative jump instructions, for relocatable code? How do they handle jumps from outside?
 
