@@ -42,6 +42,19 @@ public class Dep10Table {
 		}
 	};
 
+	/**
+	 * MOVAFLG loads the condition flags from A, but it never changes the P flag:
+	 * the mode changes only with a trap or SRET, so user code cannot make itself
+	 * a supervisor.
+	 */
+	public static final Operation MOVAFLG = new Dep10Operation.Unary("MOVAFLG") {
+		public void exec(Dep10Registers s) {
+			var supervisor = s.isSupervisor();
+			s.setFlags(s.getA().lo());
+			s.setSupervisor(supervisor);
+		}
+	};
+
 	public static final Operation SWAPAX = new Unary("SWAPAX") {
 		public void exec(Pep10Registers s) {
 			var a = s.getA();
@@ -191,9 +204,10 @@ public class Dep10Table {
 	public static void installDep10(ExtensibleTable table) {
 		Pep10Table.installPep10Base(table);
 
-		// Replace SCALL and SRET for the expanded trap frame
+		// Replace SCALL and SRET for the expanded trap frame, and MOVAFLG to protect P
 		Pep10Table.installNonUnary(table, 56, SCALL);
 		Pep10Table.installUnary(table, 2, SRET);
+		Pep10Table.installUnary(table, 4, MOVAFLG);
 
 		table.installPrefix(ARITH_PREFIX, Dep10Arith.arithTable());
 		table.installPrefix(UTIL_PREFIX, utilTable());
