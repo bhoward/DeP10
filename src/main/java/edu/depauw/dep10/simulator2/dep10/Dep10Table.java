@@ -9,6 +9,7 @@ import edu.depauw.dep10.simulator2.pep10.Pep10Operation.OpCore;
 import edu.depauw.dep10.simulator2.pep10.Pep10Operation.Unary;
 import edu.depauw.dep10.simulator2.pep10.Pep10Registers;
 import edu.depauw.dep10.simulator2.pep10.Pep10Table;
+import edu.depauw.dep10.simulator2.pep10.UnimplementedInstruction;
 import edu.depauw.dep10.util.Word;
 
 /**
@@ -31,6 +32,10 @@ public class Dep10Table {
 
 	public static final Operation SRET = new Dep10Operation.Unary("SRET") {
 		public void exec(Dep10Registers s) throws Fault {
+		    if (!s.isSupervisor()) {
+		        throw new UnimplementedInstruction("Invalid instruction in user mode");
+		    }
+		    
 			var t = s.getSP();
 			var saved = s.readB(t);
 			s.setA(s.readW(t.plus(1)));

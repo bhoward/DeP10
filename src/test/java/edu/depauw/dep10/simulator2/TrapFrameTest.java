@@ -27,7 +27,7 @@ public class TrapFrameTest {
     private static final int FRAME = 0xFB82;
     private static final int INITIAL_SP_VECTOR = 0xFFFB;
     private static final String PROGRAM = "38 00 05 07 07 [0100] 02 [FFF7] 01 00 [FFF9] 00 00 FB 8F";
-    private static final String BAD_PROGRAM = "09 7F 07 [0100] 02 [FFF7] 01 00 [FFF9] 00 00 FB 8F";
+    private static final String BAD_PROGRAM = "09 7F 02 [0100] 02 [FFF7] 01 00 [FFF9] 00 00 FB 8F";
 
     private final Dep10Machine machine = new Dep10Machine();
     private Dep10State state;
@@ -143,5 +143,20 @@ public class TrapFrameTest {
         step(); // SRET
         assertFalse(state.isSupervisor());
         assertEquals(2, state.getPC().value()); // after the two-byte instruction
+    }
+    
+    @Test
+    public void sretInUserModeIsUnimplemented() throws Fault {
+        state = boot(BAD_PROGRAM);
+        state.setSupervisor(false);
+        var fault = assertThrows(UnimplementedInstruction.class, () -> step());
+        machine.handle(fault, state);
+        step(); // SRET
+        var fault2 = assertThrows(UnimplementedInstruction.class, () -> step());
+        machine.handle(fault2, state);
+        assertEquals(0x0100, state.getPC().value());
+        assertTrue(state.isSupervisor());
+        assertEquals(0x0002, frameW(9)); // IR1: the user mode SRET instruction
+        assertEquals(0x00, state.readB(Word.of(FRAME)).value()); // user mode when it faulted
     }
 }
