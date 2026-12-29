@@ -32,7 +32,7 @@ public class DebugController extends AbstractController {
 
     @Override
     public void run(Consumer<State> andThen) {
-        pause(); // stop any previous run
+        stop(); // stop any previous run
 
         state = machine.initDebug(image);
         steps = new ArrayDeque<>();
@@ -46,7 +46,7 @@ public class DebugController extends AbstractController {
      * {@link #stepForward()} to continue.
      */
     public void runPaused() {
-        pause(); // stop any previous run
+        stop(); // stop any previous run
         state = machine.initDebug(image);
         steps = new ArrayDeque<>();
     }

@@ -125,6 +125,6 @@ public class Pep10Machine implements Machine {
         if (!(fault instanceof Shutdown)) {
             err.println(fault.getMessage());
         }
-        state.pause();
+        state.stop();
     }
 }

@@ -108,7 +108,7 @@ public class GuiSupportTest {
         assertTrue(control.getState().isRunning());
 
         stoppable.stop();
-        control.pause();
+        control.stop();
 
         assertFalse(control.getState().isRunning());
         assertEquals("", err.toString(StandardCharsets.UTF_8));
@@ -128,6 +128,7 @@ public class GuiSupportTest {
         } catch (InterruptedIOException e) {
             assertTrue(true);
         }
+        stoppable.close();
     }
 
     @Test

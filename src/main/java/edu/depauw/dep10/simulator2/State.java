@@ -14,7 +14,17 @@ public interface State {
      * @return true if the machine is currently in the running state
      */
     boolean isRunning();
+    
+    /**
+     * @return true if the machine is paused (not running, but able to be resumed)
+     */
+    boolean isPaused();
 
+    /**
+     * @return true if the machine is stopped (not running and unable to be resumed)
+     */
+    boolean isStopped();
+    
     /**
      * Put the machine into the running state.
      */
@@ -25,6 +35,11 @@ public interface State {
      */
     void pause();
 
+    /**
+     * Put the machine into the stopped state.
+     */
+    void stop();
+    
     /**
      * Resume running a previously paused machine.
      */

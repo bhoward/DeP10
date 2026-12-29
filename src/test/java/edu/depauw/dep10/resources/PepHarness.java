@@ -140,7 +140,7 @@ public final class PepHarness {
         control.run(finished -> done.countDown());
         try {
             if (!done.await(TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-                control.pause();
+                control.stop();
                 fail("Program did not finish within " + TIMEOUT_SECONDS + " seconds");
             }
         } catch (InterruptedException e) {

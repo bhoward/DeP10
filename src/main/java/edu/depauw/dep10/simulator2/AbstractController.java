@@ -20,20 +20,20 @@ public abstract class AbstractController implements Controller {
         this.thread = null;
     }
 
-    @Override
-    public void run(Consumer<State> andThen) {
-        pause(); // stop any previous run
-
-        state = machine.init(image);
-        state.run();
-        startCycle(andThen);
-    }
-
     /**
      * @return the state of the current execution, or null if there has been none
      */
     public State getState() {
         return state;
+    }
+
+    @Override
+    public void run(Consumer<State> andThen) {
+        stop(); // stop any previous run
+
+        state = machine.init(image);
+        state.run();
+        startCycle(andThen);
     }
 
     @Override
@@ -52,10 +52,27 @@ public abstract class AbstractController implements Controller {
             thread = null;
         }
     }
+    
+    @Override
+    public void stop() {
+        if (state != null) {
+            state.stop();
+        }
+        
+        if (thread != null) {
+            try {
+                thread.join();
+            } catch (InterruptedException e) {
+                // Ignore the interruption
+            }
+            
+            thread = null;
+        }
+    }
 
     @Override
     public void resume(Consumer<State> andThen) {
-        if (isPaused()) {
+        if (isResumable()) {
             state.resume();
             startCycle(andThen);
         }
@@ -69,6 +86,11 @@ public abstract class AbstractController implements Controller {
     @Override
     public boolean isPaused() {
         return state != null && thread == null;
+    }
+    
+    @Override
+    public boolean isResumable() {
+        return state != null && !state.isStopped();
     }
 
     protected void startCycle(Consumer<State> andThen) {

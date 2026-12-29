@@ -1,5 +1,6 @@
 package edu.depauw.dep10.ui;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import edu.depauw.dep10.simulator2.AbstractController;
@@ -19,7 +20,6 @@ public class GuiController {
     private final DebugController debug; // the same object as control when debugging, otherwise null
     private final StoppableInputStream input; // the typed input, or null if input comes from the batch tab
     private volatile List<Integer> stops = List.of(); // addresses of the breakpoints of the current run
-    private volatile boolean userPaused; // true if the Pause button stopped the current run
 
     GuiController(Machine machine, AbstractController control, DebugController debug, StoppableInputStream input) {
         this.machine = machine;
@@ -55,7 +55,7 @@ public class GuiController {
         if (input != null) {
             input.stop();
         }
-        control.pause();
+        control.stop();
     }
 
     /**
@@ -63,7 +63,6 @@ public class GuiController {
      * wait for the execution to stop; the frame is updated when it does.
      */
     public void pause() {
-        userPaused = true;
         new Thread(control::pause).start();
     }
 
@@ -73,21 +72,39 @@ public class GuiController {
      */
     public void resume(MainFrame frame, List<Integer> breakpoints) {
         control.pause(); // also clears an execution that has already ended
-        userPaused = false;
         setBreakpoints(breakpoints);
         debug.resume(state -> afterRun(frame));
+    }
+
+    /**
+     * Run from the current state until the next breakpoint or until the stack
+     * pointer is the same as current value.
+     * 
+     * @param frame
+     * @param breakpoints
+     */
+    public void skip(MainFrame frame, List<Integer> breakpoints) {
+        control.pause();
+        setBreakpoints(breakpoints);
+
+        // add a breakpoint for seeing the same stack pointer
+        var currentSP = getRegistersState().getSP();
+        debug.addBreakPoint(s -> {
+            var state = (Pep10Registers) s;
+            return state.getSP().equals(currentSP);
+        });
+
+        debug.resume(s -> afterRun(frame));
     }
 
     /**
      * Execute a single instruction.
      */
     public void forward(MainFrame frame) {
-        // The instruction may wait for typed input, so keep that off the UI thread
-        new Thread(() -> {
-            control.pause();
-            debug.stepForward();
-            showPaused(frame);
-        }).start();
+        control.pause();
+        debug.clearBreakpoints();
+        debug.addBreakPoint(s -> true);
+        debug.resume(s -> afterRun(frame));
     }
 
     /**
@@ -105,21 +122,25 @@ public class GuiController {
      * there.
      */
     void startDebug(MainFrame frame, List<Integer> breakpoints) {
-        var stops = new java.util.ArrayList<>(breakpoints);
+        var stops = new ArrayList<>(breakpoints);
         if (stops.isEmpty()) {
             stops.add(0);
         }
 
         debug.runPaused();
-        var pc = ((Pep10Registers) debug.getState()).getPC().value();
+        var state = getRegistersState();
+        var pc = state.getPC().value();
 
         if (stops.contains(pc)) {
             showPaused(frame);
         } else {
-            userPaused = false;
             setBreakpoints(stops);
-            debug.resume(state -> afterRun(frame));
+            debug.resume(s -> afterRun(frame));
         }
+    }
+
+    public Pep10Registers getRegistersState() {
+        return (Pep10Registers) debug.getState();
     }
 
     private void setBreakpoints(List<Integer> breakpoints) {
@@ -129,21 +150,19 @@ public class GuiController {
     }
 
     /**
-     * A run from resume or startDebug has stopped. It is either paused (at a
-     * breakpoint, or by the Pause button), or finished (the program shut the
-     * machine down, or End was pressed).
+     * A run from resume or startDebug has stopped. It is either paused (e.g., at a
+     * breakpoint, or by the Pause button), or stopped (the program shut the machine
+     * down, or End was pressed).
      */
     private void afterRun(MainFrame frame) {
-        var pc = ((Pep10Registers) debug.getState()).getPC().value();
-
-        if (userPaused || stops.contains(pc)) {
+        if (control.isResumable()) {
             showPaused(frame);
         } else {
-            showFinished(frame);
+            showStopped(frame);
         }
     }
 
-    private void showFinished(MainFrame frame) {
+    private void showStopped(MainFrame frame) {
         frame.setController(null);
         frame.source.setStopped();
         frame.statePanel.refresh();
@@ -155,7 +174,7 @@ public class GuiController {
      * pauses.
      */
     private void showPaused(MainFrame frame) {
-        var state = (Pep10Registers) debug.getState();
+        var state = getRegistersState();
 
         frame.source.setPaused();
         frame.source.showLine(state.getPC().value());

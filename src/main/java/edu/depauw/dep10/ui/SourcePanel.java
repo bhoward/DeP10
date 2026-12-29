@@ -82,6 +82,7 @@ public class SourcePanel extends JPanel implements SearchListener {
     private Action runAction;
     private Action debugAction;
     private Action stepAction;
+    private Action skipAction;
     private Action backAction;
     private Action newAction;
     private Action openDialogAction;
@@ -585,6 +586,28 @@ public class SourcePanel extends JPanel implements SearchListener {
         return stepAction;
     }
 
+    private class SkipAction extends AbstractAction {
+        private static final long serialVersionUID = -175132304757691846L;
+
+        public SkipAction() {
+            super("Skip");
+        }
+
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            var control = parent.getController();
+            control.skip(parent, getResBreakpoints());
+        }
+    }
+
+    public Action getSkipAction() {
+        if (skipAction == null) {
+            skipAction = new SkipAction();
+        }
+
+        return skipAction;
+    }
+
     private class BackAction extends AbstractAction {
         private static final long serialVersionUID = 2222542354555992822L;
 
@@ -802,6 +825,7 @@ public class SourcePanel extends JPanel implements SearchListener {
         debugAction.putValue(Action.NAME, "Debug");
         debugAction.setEnabled(false);
         stepAction.setEnabled(false);
+        skipAction.setEnabled(false);
         backAction.setEnabled(false);
     }
 
@@ -811,6 +835,7 @@ public class SourcePanel extends JPanel implements SearchListener {
         debugAction.putValue(Action.NAME, "Debug");
         debugAction.setEnabled(false);
         stepAction.setEnabled(false);
+        skipAction.setEnabled(false);
         backAction.setEnabled(false);
     }
 
@@ -820,6 +845,7 @@ public class SourcePanel extends JPanel implements SearchListener {
         debugAction.putValue(Action.NAME, "Pause");
         debugAction.setEnabled(true);
         stepAction.setEnabled(false);
+        skipAction.setEnabled(false);
         backAction.setEnabled(false);
     }
 
@@ -829,6 +855,7 @@ public class SourcePanel extends JPanel implements SearchListener {
         debugAction.putValue(Action.NAME, "Debug");
         debugAction.setEnabled(true);
         stepAction.setEnabled(false);
+        skipAction.setEnabled(false);
         backAction.setEnabled(false);
     }
 
@@ -838,6 +865,7 @@ public class SourcePanel extends JPanel implements SearchListener {
         debugAction.putValue(Action.NAME, "Resume");
         debugAction.setEnabled(true);
         stepAction.setEnabled(true);
+        skipAction.setEnabled(true);
         backAction.setEnabled(true);
     }
 

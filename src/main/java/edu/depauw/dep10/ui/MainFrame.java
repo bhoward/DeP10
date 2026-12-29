@@ -225,6 +225,11 @@ public class MainFrame extends JFrame {
         simulatorMenu.add(createMenuItem(step));
         tools.add(new JButton(step));
         
+        var skip = source.getSkipAction();
+        skip.setEnabled(false);
+        simulatorMenu.add(createMenuItem(skip));
+        tools.add(new JButton(skip));
+        
         var back = source.getBackAction();
         back.setEnabled(false);
         simulatorMenu.add(createMenuItem(back));

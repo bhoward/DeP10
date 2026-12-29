@@ -171,7 +171,7 @@ public class Dep10Machine implements Machine {
 	public void handle(Fault fault, State state) {
 		switch (fault) {
 		case Shutdown s:
-			state.pause();
+			state.stop();
 			break;
 
 		case UnimplementedInstruction u:
@@ -180,13 +180,13 @@ public class Dep10Machine implements Machine {
             } catch (Fault e) {
                 // This shouldn't happen
                 err.println(e.getMessage());
-                state.pause();
+                state.stop();
             }
 			break;
 
 		default:
 			err.println(fault.getMessage());
-			state.pause();
+			state.stop();
 		}
 	}
 

@@ -20,6 +20,11 @@ public interface Controller {
      * Pauses the currently running execution, if any.
      */
     void pause();
+    
+    /**
+     * Stops the currently running execution, if any.
+     */
+    void stop();
 
     /**
      * Resumes a previously paused execution, if any. If the argument
@@ -38,4 +43,9 @@ public interface Controller {
      * @return true if there is a current but paused execution
      */
     boolean isPaused();
+    
+    /**
+     * @return true if the current executing is paused but resumable
+     */
+    boolean isResumable();
 }

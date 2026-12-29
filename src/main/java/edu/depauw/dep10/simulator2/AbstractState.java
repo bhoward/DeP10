@@ -1,32 +1,51 @@
 package edu.depauw.dep10.simulator2;
 
 /**
- * Handles the "running" flag of a {@link State}.
+ * Handles the "running" and "stopped" flags of a {@link State}.
  */
 public abstract class AbstractState implements State {
-    private boolean running;
+    private enum RunState { INIT, RUNNING, PAUSED, STOPPED }
+    
+    private RunState runState;
 
     public AbstractState() {
-        this.running = false;
+        this.runState = RunState.INIT;
     }
 
     @Override
     public boolean isRunning() {
-        return running;
+        return runState == RunState.RUNNING;
+    }
+    
+    @Override
+    public boolean isPaused() {
+        return runState == RunState.PAUSED;
+    }
+
+    @Override
+    public boolean isStopped() {
+        return runState == RunState.STOPPED;
     }
 
     @Override
     public void run() {
-        running = true;
+        runState = RunState.RUNNING;
     }
 
     @Override
     public void pause() {
-        running = false;
+        runState = RunState.PAUSED;
     }
 
     @Override
     public void resume() {
-        running = true;
+        if (runState != RunState.STOPPED) {
+            runState = RunState.RUNNING;
+        }
+    }
+
+    @Override
+    public void stop() {
+        runState = RunState.STOPPED;
     }
 }
