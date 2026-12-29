@@ -1,5 +1,8 @@
 package edu.depauw.dep10.simulator2.dep10;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import edu.depauw.dep10.simulator2.Action;
 import edu.depauw.dep10.simulator2.DebugState;
 import edu.depauw.dep10.simulator2.Fault;
@@ -60,6 +63,7 @@ public class MmuDevice implements Device {
     private Word faultAddress = Word.of(0);
     private int mode = OFF;
     private int faultKind = 0;
+    private final List<int[]> writeLog = new ArrayList<>(); // physical address and old value of each user write
 
     /**
      * Construct an MMU to be mounted at the given base address. It reads its tables
@@ -115,6 +119,51 @@ public class MmuDevice implements Device {
     public void setFault(MmuFault fault) {
         faultAddress = fault.getAddress();
         faultKind = fault.getKind().code();
+    }
+
+    private record SetFault(MmuDevice mmu, Word oldAddress, int oldKind, Word newAddress, int newKind)
+            implements Action {
+        @Override
+        public void undo(DebugState state) {
+            mmu.faultAddress = oldAddress;
+            mmu.faultKind = oldKind;
+        }
+
+        @Override
+        public String getTrace() {
+            return "mmu fault: %04X kind %d->%04X kind %d".formatted(oldAddress.value(), oldKind,
+                    newAddress.value(), newKind);
+        }
+    }
+
+    /**
+     * Record a refused access, and tell the debugger how to take it back.
+     * 
+     * @param fault
+     * @param state
+     */
+    public void setFault(MmuFault fault, DebugState state) {
+        var oldAddress = faultAddress;
+        var oldKind = faultKind;
+        setFault(fault);
+        state.record(new SetFault(this, oldAddress, oldKind, faultAddress, faultKind));
+    }
+
+    /** Forget the user-mode writes logged so far; the machine calls this before each user instruction. */
+    public void clearWriteLog() {
+        writeLog.clear();
+    }
+
+    /** Put back every byte that user mode has written since {@link #clearWriteLog()}, newest first. */
+    public void undoWrites() {
+        for (var entry : writeLog.reversed()) {
+            memory.loadB(Word.of(entry[0]), UByte.of(entry[1]));
+        }
+        writeLog.clear();
+    }
+
+    private void logWrite(Word physical) {
+        writeLog.add(new int[] { physical.value(), memory.peekB(physical).value() });
     }
 
     /**
@@ -234,7 +283,9 @@ public class MmuDevice implements Device {
 
         @Override
         public void writeB(Word address, UByte value) throws Fault {
-            memory.writeB(check(address, MmuFault.Kind.WRITE), value);
+            var physical = check(address, MmuFault.Kind.WRITE);
+            logWrite(physical);
+            memory.writeB(physical, value);
         }
 
         @Override
@@ -249,7 +300,9 @@ public class MmuDevice implements Device {
 
         @Override
         public void writeB(Word address, UByte value, DebugState state) throws Fault {
-            memory.writeB(check(address, MmuFault.Kind.WRITE), value, state);
+            var physical = check(address, MmuFault.Kind.WRITE);
+            logWrite(physical);
+            memory.writeB(physical, value, state);
         }
 
         @Override

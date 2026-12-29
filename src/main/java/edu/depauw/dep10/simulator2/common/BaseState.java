@@ -26,6 +26,7 @@ public class BaseState extends AbstractState implements State {
     private final List<List<Device>> slices; // devices mounted in each 16-byte slice of the I/O page
     private static final List<Device> NO_DEVICES = List.of();
     protected final RegisterFile registerFile;
+    private RegisterFile snapshot; // the registers as they were when saveRegisters was last called
 
     /**
      * Construct a {@link State} with the given memory and registers.
@@ -209,6 +210,25 @@ public class BaseState extends AbstractState implements State {
     @Override
     public void put(FlagRegister flag, boolean value) {
         registerFile.put(flag, value);
+    }
+
+    /**
+     * Remember the registers as they are now, so that {@link #restoreRegisters()}
+     * can put them back.
+     */
+    public void saveRegisters() {
+        snapshot = registerFile.copy();
+    }
+
+    /**
+     * Put the registers back as they were at the last {@link #saveRegisters()},
+     * without recording anything for the debugger. Does nothing if they were never
+     * saved.
+     */
+    public void restoreRegisters() {
+        if (snapshot != null) {
+            registerFile.restore(snapshot);
+        }
     }
 
     @Override

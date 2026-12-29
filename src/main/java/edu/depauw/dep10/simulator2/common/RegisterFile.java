@@ -233,6 +233,17 @@ public class RegisterFile {
     }
 
     /**
+     * Put every register back to the values it had in the given copy, without
+     * recording anything.
+     * 
+     * @param saved a copy of this register file, made by {@link #copy()}
+     */
+    public void restore(RegisterFile saved) {
+        System.arraycopy(saved.breg, 0, breg, 0, breg.length);
+        System.arraycopy(saved.wreg, 0, wreg, 0, wreg.length);
+    }
+
+    /**
      * @return a copy (not backed by the same arrays) of this object
      */
     public RegisterFile copy() {

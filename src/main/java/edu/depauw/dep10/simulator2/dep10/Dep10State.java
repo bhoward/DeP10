@@ -7,12 +7,17 @@ import edu.depauw.dep10.simulator2.common.RegisterFile;
 /**
  * Convenience subclass of BaseState with the Dep10Registers methods mixed in.
  */
-public class Dep10State extends BaseState implements Dep10Registers {
+public class Dep10State extends BaseState implements MmuState {
     public Dep10State(MemoryDevice memory, RegisterFile registerFile) {
         super(memory, registerFile);
     }
 
     private MmuDevice mmu;
+
+    @Override
+    public MmuDevice getMmu() {
+        return mmu;
+    }
 
     /**
      * Put an MMU in front of the memory for user mode. In supervisor mode, and
@@ -22,17 +27,13 @@ public class Dep10State extends BaseState implements Dep10Registers {
         this.mmu = mmu;
     }
 
-    private boolean mapped() {
-        return mmu != null && mmu.isEnabled() && !isSupervisor();
-    }
-
     @Override
     protected MemoryDevice currentMemory() {
-        return mapped() ? mmu.userMemory() : super.currentMemory();
+        return isMapped() ? mmu.userMemory() : super.currentMemory();
     }
 
     @Override
     protected boolean devicesVisible() {
-        return !mapped();
+        return !isMapped();
     }
 }

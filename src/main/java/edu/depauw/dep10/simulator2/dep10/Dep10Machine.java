@@ -3,6 +3,7 @@ package edu.depauw.dep10.simulator2.dep10;
 import java.io.InputStream;
 import java.io.PrintStream;
 
+import edu.depauw.dep10.simulator2.DebugState;
 import edu.depauw.dep10.simulator2.Fault;
 import edu.depauw.dep10.simulator2.Image;
 import edu.depauw.dep10.simulator2.Machine;
@@ -164,6 +165,10 @@ public class Dep10Machine implements Machine {
 			}
 		}
 
+		if (state instanceof MmuState mmuState) {
+			mmuState.beginInstruction();
+		}
+
 		var first = s.fetchB(s.getPC());
 		s.setPC(s.getPC().plus(1));
 		s.setOpCode(first);
@@ -184,6 +189,26 @@ public class Dep10Machine implements Machine {
 		switch (fault) {
 		case Shutdown s:
 			state.pause();
+			break;
+
+		case MmuFault f:
+			try {
+				// Take back the instruction, tell the OS what was refused, and trap with
+				// IR1 = 0 and the operand the MMU's base address, as for a device
+				var mmuState = (MmuState) state;
+				mmuState.undoInstruction();
+				if (state instanceof DebugState debug) {
+					mmuState.getMmu().setFault(f, debug);
+				} else {
+					mmuState.getMmu().setFault(f);
+				}
+				mmuState.setIR1(Word.of(0));
+				mmuState.setOperand(MMU);
+				trap(mmuState);
+			} catch (Fault e) {
+				err.println(e.getMessage());
+				state.pause();
+			}
 			break;
 
 		case UnimplementedInstruction u:
@@ -209,6 +234,11 @@ public class Dep10Machine implements Machine {
      * @throws Fault 
      */
     public static void trap(Dep10Registers state) throws Fault {
+        // The frame holds the mode that was interrupted. The handler's side runs in
+        // supervisor mode, which also keeps the frame out of the MMU's way.
+        var flags = state.getFlags();
+        state.setSupervisor(true);
+
         var t = state.readW(Pep10Machine.INITIAL_SP);
         
         state.writeW(t.plus(-2), state.getOperand());
@@ -217,10 +247,8 @@ public class Dep10Machine implements Machine {
         state.writeW(t.plus(-8), state.getPC());
         state.writeW(t.plus(-10), state.getX());
         state.writeW(t.plus(-12), state.getA());
-        state.writeB(t.plus(-13), state.getFlags());
+        state.writeB(t.plus(-13), flags);
 
-        // The frame holds the mode that was interrupted; the handler runs in supervisor mode
-        state.setSupervisor(true);
         state.setSP(t.plus(-13));
         state.setPC(state.readW(Pep10Machine.TRAP_HANDLER_POINTER));
     }
