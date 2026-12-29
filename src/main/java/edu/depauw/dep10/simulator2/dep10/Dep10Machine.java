@@ -13,7 +13,7 @@ import edu.depauw.dep10.simulator2.State;
 import edu.depauw.dep10.simulator2.Table;
 import edu.depauw.dep10.simulator2.common.BaseState;
 import edu.depauw.dep10.simulator2.common.PlainMemoryDevice;
-import edu.depauw.dep10.simulator2.common.ProtectedMemoryDevice;
+import edu.depauw.dep10.simulator2.common.RomMemoryDevice;
 import edu.depauw.dep10.simulator2.common.RegisterFile;
 import edu.depauw.dep10.simulator2.common.ShutdownDevice;
 import edu.depauw.dep10.simulator2.common.StreamingConsoleDevice;
@@ -91,7 +91,7 @@ public class Dep10Machine implements Machine {
 
 	@Override
 	public Dep10State init(Image image) {
-		var memory = new ProtectedMemoryDevice(new PlainMemoryDevice(MEMORY_SIZE));
+		var memory = new RomMemoryDevice(new PlainMemoryDevice(MEMORY_SIZE));
 		var registerFile = new RegisterFile(Dep10Registers.DESCRIPTOR);
 		var state = new Dep10State(memory, registerFile);
 
@@ -115,7 +115,7 @@ public class Dep10Machine implements Machine {
 
 	@Override
 	public Dep10DebugState initDebug(Image image) {
-		var memory = new ProtectedMemoryDevice(new PlainMemoryDevice(MEMORY_SIZE));
+		var memory = new RomMemoryDevice(new PlainMemoryDevice(MEMORY_SIZE));
 		var registerFile = new RegisterFile(Dep10Registers.DESCRIPTOR);
 		var state = new Dep10DebugState(memory, registerFile);
 
