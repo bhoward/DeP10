@@ -65,6 +65,23 @@ public class BaseState extends AbstractState implements State {
         devices.add(device);
     }
 
+    /**
+     * @return the memory that the next access goes to. This is the physical memory,
+     *         unless a subclass puts something else (such as the MMU's view for user
+     *         mode) in front of it.
+     */
+    protected MemoryDevice currentMemory() {
+        return memory;
+    }
+
+    /**
+     * @return true if the mounted devices can be reached by the next access; a
+     *         subclass says no when the I/O page is closed to the current mode
+     */
+    protected boolean devicesVisible() {
+        return true;
+    }
+
     private static boolean inIoPage(Word address) {
         return (address.value() >> 8) == 0xFF;
     }
@@ -79,7 +96,7 @@ public class BaseState extends AbstractState implements State {
      *         slice of the I/O page, or none for any other address
      */
     protected List<Device> devicesAt(Word address) {
-        if (inIoPage(address)) {
+        if (inIoPage(address) && devicesVisible()) {
             return slices.get(sliceOf(address));
         } else {
             return NO_DEVICES;
@@ -105,7 +122,7 @@ public class BaseState extends AbstractState implements State {
             }
         }
 
-        return memory.fetchB(address);
+        return currentMemory().fetchB(address);
     }
 
     @Override
@@ -116,7 +133,7 @@ public class BaseState extends AbstractState implements State {
             }
         }
 
-        return memory.readB(address);
+        return currentMemory().readB(address);
     }
 
     @Override
@@ -127,7 +144,7 @@ public class BaseState extends AbstractState implements State {
             }
         }
 
-        memory.writeB(address, value);
+        currentMemory().writeB(address, value);
     }
 
     @Override
@@ -138,7 +155,7 @@ public class BaseState extends AbstractState implements State {
             }
         }
 
-        return memory.fetchW(address);
+        return currentMemory().fetchW(address);
     }
 
     @Override
@@ -149,7 +166,7 @@ public class BaseState extends AbstractState implements State {
             }
         }
 
-        return memory.readW(address);
+        return currentMemory().readW(address);
     }
 
     @Override
@@ -161,7 +178,7 @@ public class BaseState extends AbstractState implements State {
         }
 
         // Note that writing a word across two adjacent devices will go to memory...
-        memory.writeW(address, value);
+        currentMemory().writeW(address, value);
     }
 
     @Override

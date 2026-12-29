@@ -48,6 +48,12 @@ public class Dep10Machine implements Machine {
 	 */
 	public static final Word TIMER = Word.of(0xFF10);
 
+	/**
+	 * The MMU occupies the first six bytes of the 16-byte slice 0xFF20 to 0xFF2F:
+	 * the table register, the fault address, the mode register and the fault kind.
+	 */
+	public static final Word MMU = Word.of(0xFF20);
+
 	private static final ExtensibleTable TABLE;
 
 	private final InputStream in;
@@ -96,6 +102,9 @@ public class Dep10Machine implements Machine {
 		state.mount(CLOCK, new ClockDevice(CLOCK));
 		state.mount(RANDOM, new RandomDevice(RANDOM, RandomSource.entropy()));
 		state.mount(TIMER, new TimerDevice(TIMER));
+		var mmu = new MmuDevice(MMU, memory);
+		state.mount(MMU, mmu);
+		state.setMmu(mmu);
 
 		image.loadInto(memory);
 		initializeRegisters(state);
@@ -118,6 +127,9 @@ public class Dep10Machine implements Machine {
 		var source = new SeededSource(SeededSource.DEFAULT_SEED);
 		state.mount(RANDOM, new RandomDevice(RANDOM, source));
 		state.mount(TIMER, new TimerDevice(TIMER));
+		var mmu = new MmuDevice(MMU, memory);
+		state.mount(MMU, mmu);
+		state.setMmu(mmu);
 
 		image.loadInto(memory);
 		initializeRegisters(state);

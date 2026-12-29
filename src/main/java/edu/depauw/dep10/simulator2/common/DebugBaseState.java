@@ -52,7 +52,7 @@ public class DebugBaseState extends BaseState implements DebugState {
             }
         }
 
-        return memory.fetchB(address, this);
+        return currentMemory().fetchB(address, this);
     }
 
     @Override
@@ -63,7 +63,7 @@ public class DebugBaseState extends BaseState implements DebugState {
             }
         }
 
-        return memory.readB(address, this);
+        return currentMemory().readB(address, this);
     }
 
     @Override
@@ -74,7 +74,7 @@ public class DebugBaseState extends BaseState implements DebugState {
             }
         }
 
-        memory.writeB(address, value, this);
+        currentMemory().writeB(address, value, this);
     }
 
     @Override
@@ -85,7 +85,7 @@ public class DebugBaseState extends BaseState implements DebugState {
             }
         }
 
-        return memory.fetchW(address, this);
+        return currentMemory().fetchW(address, this);
     }
 
     @Override
@@ -96,7 +96,7 @@ public class DebugBaseState extends BaseState implements DebugState {
             }
         }
 
-        return memory.readW(address, this);
+        return currentMemory().readW(address, this);
     }
 
     @Override
@@ -108,7 +108,7 @@ public class DebugBaseState extends BaseState implements DebugState {
         }
 
         // Note that writing a word across two adjacent devices will go to memory...
-        memory.writeW(address, value, this);
+        currentMemory().writeW(address, value, this);
     }
 
     @Override
