@@ -139,15 +139,11 @@ public class BaseState extends AbstractState implements State {
 
     @Override
     public void writeB(Word address, UByte value) throws Fault {
-        var handled = false;
         for (var device : devicesAt(address)) {
             if (device.canWriteB(address)) {
                 device.writeB(address, value);
-                handled = true;
+                return;
             }
-        }
-        if (handled) {
-            return; // a device register, so memory is not written
         }
 
         currentMemory().writeB(address, value);
@@ -177,15 +173,11 @@ public class BaseState extends AbstractState implements State {
 
     @Override
     public void writeW(Word address, Word value) throws Fault {
-        var handled = false;
         for (var device : devicesAt(address)) {
             if (device.canWriteW(address)) {
                 device.writeW(address, value);
-                handled = true;
+                return;
             }
-        }
-        if (handled) {
-            return; // a device register, so memory is not written
         }
 
         // Note that writing a word across two adjacent devices will go to memory...
