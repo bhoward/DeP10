@@ -90,9 +90,10 @@ public class Pep10ProtectionTest {
 
     @Test
     public void segmentThatWrapsAroundIsProtectedOnBothEnds() {
-        // Five bytes starting two before the end of memory wrap to 0000 to 0002
-        var state = new Pep10Machine().init(zeroThen("[FFFE rx] 01 02 03 04 05"));
-        assertThrows(Fault.class, () -> state.writeB(w(0xFFFE), UByte.of(9)));
+        // Seven bytes starting four before the end of memory wrap to 0000 to 0002;
+        // FFFC is checked because FFFE is a device, which never writes memory
+        var state = new Pep10Machine().init(zeroThen("[FFFC rx] 01 02 03 04 05 06 07"));
+        assertThrows(Fault.class, () -> state.writeB(w(0xFFFC), UByte.of(9)));
         assertThrows(Fault.class, () -> state.writeB(w(0x0002), UByte.of(9)));
         assertDoesNotThrow(() -> state.writeB(w(0x0003), UByte.of(9)));
     }
