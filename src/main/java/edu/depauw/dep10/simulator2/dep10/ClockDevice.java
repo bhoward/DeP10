@@ -26,8 +26,10 @@ import edu.depauw.dep10.util.Word;
  * <li>12: control. Bit 0 enables the clock; bit 1 is the interrupt enable,
  * which is stored but not used yet (the first version is poll only).</li>
  * <li>13: status, read only. Bit 0 is set while the clock is enabled and the
- * low 32 bits of the counter are at least the compare value (unsigned). It is
- * computed, not stored.</li>
+ * difference between the low 32 bits of the counter and the compare value is
+ * positive (as a signed 32-bit value); this will be true for the next 2^31
+ * (about two billion) ticks after the low 32 bits of the counter equal the
+ * compare value. It is computed, not stored.</li>
  * <li>14 and 15: unused.</li>
  * </ul>
  * In debug mode (when the state is a {@link DebugState}) writes are recorded so
@@ -71,7 +73,7 @@ public class ClockDevice implements Device {
 
     private boolean statusBit() {
         boolean enabled = (control & 1) != 0;
-        return enabled && Long.compareUnsigned(ticks & 0xFFFFFFFFL, compare & 0xFFFFFFFFL) >= 0;
+        return enabled && ((int) (ticks - compare) >= 0);
     }
 
     @Override
